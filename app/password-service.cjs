@@ -7,7 +7,7 @@ const fill=require('./password-fill.cjs');
 function createService({path,safeStorage,dialog,Menu,ipcMain,getWin,getTab,getActive,prefs,persist,notify}){
  const vault=new Vault(path,safeStorageAdapter(safeStorage));
  let ready=false,prompting=false,candidateAt=0;
- const safeMessage='GNOME Keyring or a supported OS keyring is required.';
+ const safeMessage=process.platform==='linux'?'GNOME Keyring or a supported OS keyring is required.':'The password vault is currently available on Linux only.';
  function status(startup=false){
   if(startup&&!prefs.passwordSave&&!fs.existsSync(path))return {available:false,enabled:false,rows:[],message:'Open Passwords to check OS keyring.'};
   let rows=[],available=false,message='';

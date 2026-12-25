@@ -28,7 +28,7 @@ test('session store reports crash, restores previous backup when newest corrupt,
  const a=session.createSessionStore(dir);assert(!a.initial().unclean);assert(a.write(JSON.stringify(state())));a.flush();
  const b=session.createSessionStore(dir);assert(b.initial().unclean);assert.equal(b.initial().state.theme,'dark');assert(!('passwords' in b.initial().state));assert(b.write(JSON.stringify({...state(),theme:'light'})));b.flush();
  fs.writeFileSync(path.join(dir,'session-backup.json'),'broken');const c=session.createSessionStore(dir);assert.equal(c.initial().state.theme,'dark');c.clean();
- const d=session.createSessionStore(dir);assert(!d.initial().unclean);assert.equal(fs.statSync(path.join(dir,'session-backup.json')).mode&0o777,0o600);d.clean();
+ const d=session.createSessionStore(dir);assert(!d.initial().unclean);if(process.platform!=='win32')assert.equal(fs.statSync(path.join(dir,'session-backup.json')).mode&0o777,0o600);d.clean();
  }finally{fs.rmSync(dir,{recursive:true,force:true})}
 });
 test('filter updater checks official URLs, size, syntax and checksum',async()=>{

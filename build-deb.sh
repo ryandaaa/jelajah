@@ -1,9 +1,11 @@
 #!/usr/bin/env bash
 set -euo pipefail
 cd "$(dirname "$0")"
-version=45.8.2
+version="$(node -p 'require("./scripts/electron-runtimes.json").version')"
 runtime="electron-v${version}-linux-x64.zip"
-checksum=fac4e412c83c71d4fe78c098aba46486db84e76e7511bce28dfe914ee2c737a3
+checksum="$(node -p 'require("./scripts/electron-runtimes.json").sha256["linux-x64"]')"
+deb_version="$(sed -n 's/^Version: //p' debian/DEBIAN/control)"
+output="jelajah_${deb_version}_amd64.deb"
 mkdir -p .build
 if [[ ! -f ".build/$runtime" ]]; then
  curl --fail --location --retry 2 "https://github.com/electron/electron/releases/download/v${version}/$runtime" -o ".build/$runtime"
@@ -21,5 +23,5 @@ chmod 4755 "$stage/opt/jelajah/chrome-sandbox"
 chmod 755 "$stage/usr/bin/jelajah"
 size="$(du -sk "$stage" | cut -f1)"
 sed -i "s/^Installed-Size:.*/Installed-Size: $size/" "$stage/DEBIAN/control"
-dpkg-deb -Zzstd -z9 --build --root-owner-group "$stage" 'jelajah_0.1.0~beta27_amd64.deb'
-sha256sum 'jelajah_0.1.0~beta27_amd64.deb'
+dpkg-deb -Zzstd -z9 --build --root-owner-group "$stage" "$output"
+sha256sum "$output"

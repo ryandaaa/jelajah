@@ -1,366 +1,129 @@
-# Jelajah
+<div align="center">
+  <img src="debian/usr/share/icons/hicolor/scalable/apps/jelajah.svg" width="72" alt="Jelajah icon" />
+  <h1>Jelajah</h1>
+  <p><b>A browser. It browses.</b></p>
+  <p>A quiet, local-first desktop browser with an Arc-inspired sidebar and a little bit of Dwindle.</p>
+  <p>
+    <a href="https://github.com/ryandaaa/jelajah/actions/workflows/build-desktop.yml"><img src="https://github.com/ryandaaa/jelajah/actions/workflows/build-desktop.yml/badge.svg" alt="Desktop builds" /></a>
+    <br />
+    <sub>Beta 27 · Electron 45.8.2 · Chromium</sub>
+  </p>
+  <p>
+    <a href="#download"><b>Download</b></a> ·
+    <a href="#features"><b>Features</b></a> ·
+    <a href="#build-from-source"><b>Build</b></a> ·
+    <a href="#privacy-and-limitations"><b>Limitations</b></a>
+  </p>
+  <img src="docs/images/home.png" width="100%" alt="Jelajah New Tab in the Lavender canvas with sample local bookmarks and recently opened sites" />
+  <sub>Actual app screenshot with disposable example data.</sub>
+</div>
 
-A local-first, experimental Chromium-based desktop browser for Linux, with
-an Arc-inspired sidebar, Dwindle-style split panes, local workspaces, themes,
-bookmarks, history, downloads, and network filtering. No cloud accounts,
-analytics, or synchronization. Full Chrome extension and DRM compatibility
-are not guaranteed. Incognito sessions are not implemented yet.
+<br />
 
-**Current build: Beta 27** — full-width utility pages and stacked search,
-sidebar navigation controls, and safe shutdown during background playback.
-This is an experimental browser, not a security-audited daily-driver.
-See SECURITY-REVIEW.md and the existing build/test notes below.
+<h2 id="features">Just the browser.</h2>
 
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <h3>01 / Make room</h3>
+      An unobtrusive vertical tab rail, local workspaces, pinned tabs, a command palette, and a sidebar that expands when needed.
+    </td>
+    <td width="50%" valign="top">
+      <h3>02 / Split any way</h3>
+      Dwindle-inspired recursive tiling with independent Chromium views. Drag a website tab toward a pane, then resize its ghost divider.
+    </td>
+  </tr>
+  <tr>
+    <td valign="top">
+      <h3>03 / Keep it local</h3>
+      Bookmarks, history, preferences and open workspaces stay on the device. No account, cloud sync or telemetry is built in.
+    </td>
+    <td valign="top">
+      <h3>04 / Less noise</h3>
+      EasyList and EasyPrivacy network filtering, per-site controls, optional YouTube-specific filtering and an opt-in memory saver.
+    </td>
+  </tr>
+  <tr>
+    <td valign="top">
+      <h3>05 / Familiar essentials</h3>
+      Find in page, downloads, tab mute, MRU switching, zoom, local session recovery, keyboard shortcuts and workspace backups.
+    </td>
+    <td valign="top">
+      <h3>06 / A little personality</h3>
+      Onest typography, local Lucide icons, light and dark canvas washes, a reactive new-tab dot grid, and copy that refuses to be too serious.
+    </td>
+  </tr>
+</table>
 
-Editable release source; production source, filter snapshots and npm
-lockfile from this beta. No node_modules, vendor binaries, profiles, or credentials.
+<table>
+  <tr>
+    <td width="50%"><img src="docs/images/settings.png" alt="Full-width Settings in dark mode" width="100%" /><br /><sub>Settings · full-width bento</sub></td>
+    <td width="50%"><img src="docs/images/bookmarks.png" alt="Bookmarks with a full-width search field below the heading" width="100%" /><br /><sub>Bookmarks · search and masonry</sub></td>
+  </tr>
+  <tr>
+    <td><img src="docs/images/history.png" alt="History with sample visits and a site filter" width="100%" /><br /><sub>History · local site filtering</sub></td>
+    <td><img src="docs/images/navigation.png" alt="Real Chromium web content with back and forward controls on the sidebar" width="100%" /><br /><sub>Native web view · sidebar navigation</sub></td>
+  </tr>
+</table>
 
-Build on Debian 13 amd64: install Node/npm, curl, unzip and dpkg-dev, then
-run ./build-deb.sh. The script downloads the pinned official Electron archive,
-verifies SHA-256, installs locked npm dependencies without lifecycle scripts,
-and creates a Debian package. The script is syntax-checked; rebuilding may
-change timestamps and package hash. Native tests use a controlled local HTTP
-server; native_test.py expects an extracted .deb in stage and an existing Xvfb
-Display (requires Playwright Python package and ImageMagick import).
+<h2 id="download">Download</h2>
 
-Beta 2 preserves Beta 1 browser data and adds UI animations, hovering overlay,
-favicons, local autocomplete, per-tab zoom, non-destructive built-in tab
-navigation, signed CRX3 import. Extension API coverage remains limited.
-Direct Chrome Web Store import fetches only an official Google endpoint,
-checks developer and production publisher proofs and exact extension ID,
-safely extracts a bounded archive, then asks for permission. Does not emulate
-unsupported Chrome DNR APIs. No automatic extension updates. No user
-credentials or accounts required for the import path. Real system/network
-behavior still requires testing on the user's Debian PC.
+<p>Open the latest successful <a href="https://github.com/ryandaaa/jelajah/actions/workflows/build-desktop.yml">Bundle desktop workflow run</a> and select the artifact for your platform. These are experimental CI builds, not automatically published releases.</p>
+<table>
+  <thead><tr><th>Platform</th><th>Artifact</th><th>How to use</th></tr></thead>
+  <tbody>
+    <tr><td>Linux x64</td><td>Debian package</td><td>Install with <code>sudo apt install ./jelajah_…_amd64.deb</code>.</td></tr>
+    <tr><td>Windows x64</td><td>Portable ZIP</td><td>Extract the folder; launch <code>Jelajah.exe</code>. No code-signing certificate.</td></tr>
+    <tr><td>macOS Apple Silicon / Intel</td><td>App ZIP</td><td>Extract <code>Jelajah.app</code>. Ad-hoc signed, not Developer ID signed or notarized.</td></tr>
+  </tbody>
+</table>
+<p><sub>Every artifact contains a SHA-256 checksum. Linux is the primary tested desktop; Windows and macOS bundles are experimental until tested interactively on physical machines.</sub></p>
 
-Experimental browser, not security reviewed or a sensitive daily driver.
+<h2 id="build-from-source">Build from source</h2>
 
-Beta 3: official Store redirects use Node Fetch so the 30x Location is
-available for explicit validation. Electron runtime downloaded and verified
-uBlock Origin Lite from the real official CDN; test-only consent was simulated,
-not production. Unsupported DNR APIs remain unsupported. Collapsed rail and
-hover panel use exactly matching tab and footer centers, autocomplete retains
-the original popup while typing and dismisses on native page focus, and the
-loading track follows real loading events. The title bar shows a playful phrase
-only for longer loads, with no artificial delay. Native QA uses X11/XTest for
-outside clicks (libX11 and libXtst) and a controlled delayed HTTP response.
+<p>Requires Node.js 24, Python 3.12, npm, and the matching native OS runner. Linux additionally needs <code>curl</code>, <code>unzip</code>, and <code>dpkg-deb</code>.</p>
 
-Beta 4: all browser-owned UI, accessible control names, menus, built-in
-pages, installer dialogs, errors, and loading messages are English. The
-Jelajah name and profile stay unchanged; legacy built-in labels and default
-Work space migrate without deleting history, bookmarks, tabs, or settings.
-External website and extension languages are independently controlled by
-their providers.
+<pre><code>git clone https://github.com/ryandaaa/jelajah.git
+cd jelajah
+python scripts/build-platform.py</code></pre>
 
-Beta 5: neutral Bento cards and responsive Masonry grids for browser-owned
-pages. Canvas washes use color stops and hues from Ryanda's gotion-native
-internal/app/wash.go (bd24d2727d7d17ac3872b37aa41289237b1ab7c5). Six colored
-options plus Plain persist in local browser state and support light and dark
-mode; external pages are isolated and unaffected. New installs have empty
-history and bookmarks, no fictional sample data; existing records are not
-deleted. External website card touches the top and bottom of the window,
-with only a reserved 2px native-loading track. All previous Beta 4 fixes
-remain, including signed Store packages and the DNR limitation.
+<p>The build script selects the native host, verifies the pinned official Electron archive, runs unit tests and syntax checks, installs locked production dependencies, validates the packaged binary, and writes the platform artifact to <code>dist/</code>.</p>
 
-## Beta 6 – Professional interface. Unprofessional thoughts.
+<details>
+  <summary><b>Explicit targets and local checks</b></summary>
+  <pre><code>python scripts/build-platform.py --target linux-x64
+python scripts/build-platform.py --target win32-x64
+python scripts/build-platform.py --target darwin-arm64
+python scripts/build-platform.py --target darwin-x64
+python scripts/build-platform.py --check-only</code></pre>
+  <p>Run each target on its corresponding native host. For only the Debian package: <code>./build-deb.sh</code>.</p>
+</details>
 
-Approved open-canvas home: two neutral surfaces on the left, chronological
-recent sites directly on the right canvas; no redundant destination shortcuts.
-A local curated pool of 97 headlines (general, self-aware developer humor,
-and eligible local time / tab count jokes) is sampled once per home tab and
-stored with its tab. No external API, inference, browsing contents, or telemetry
-is consulted. History groups newly visited sites by their real visit dates;
-legacy records with unknown dates are explicitly labeled, never fabricated.
-Bookmarks retain intrinsic-height masonry. Settings group appearance and
-privacy/navigation; extension management starts with installed items. About
-reads actual runtime versions via trusted IPC. Extension compatibility warnings
-and permissions are unchanged. Native ad blocking remains EasyList/EasyPrivacy
-network filtering; uBlock Origin Lite's DNR API is not supported.
+<h2>Keyboard essentials</h2>
 
-Run `node --test personality.test.cjs` for local selection tests. Extract the
-built package into `stage`, then run `native_test.py` and `visual_test.py` on
-an Xvfb display at least 1920x1080 (Playwright, X11, XTest, xwininfo,
-ImageMagick). Visual fixtures are confined to temporary test profiles and
-not shipped as actual browser records. The test-only launch flags are not
-used in the installed browser.
+<table>
+  <tr><td><kbd>Ctrl</kbd> + <kbd>L</kbd></td><td>Focus address</td><td><kbd>Ctrl</kbd> + <kbd>K</kbd></td><td>Command palette</td></tr>
+  <tr><td><kbd>Ctrl</kbd> + <kbd>T</kbd></td><td>New tab</td><td><kbd>Ctrl</kbd> + <kbd>W</kbd></td><td>Close tab</td></tr>
+  <tr><td><kbd>Ctrl</kbd> + <kbd>Tab</kbd></td><td>MRU switch</td><td><kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>T</kbd></td><td>Restore closed tab</td></tr>
+  <tr><td><kbd>Alt</kbd> + <kbd>←</kbd> / <kbd>→</kbd></td><td>Back / forward</td><td><kbd>Ctrl</kbd> + <kbd>F</kbd></td><td>Find in page</td></tr>
+  <tr><td><kbd>Ctrl</kbd> + <kbd>J</kbd></td><td>Downloads</td><td><kbd>Ctrl</kbd> + <kbd>+</kbd> / <kbd>-</kbd></td><td>Website zoom</td></tr>
+</table>
+<p><sub>Use the platform's Command modifier where applicable on macOS.</sub></p>
 
-## Beta 7 — Experimental Aggressive YouTube blocking
+<h2 id="privacy-and-limitations">Privacy &amp; limitations</h2>
+<ul>
+  <li>Profile data stays local; workspace exports do not include passwords or cookies.</li>
+  <li>The password vault remains experimental and Linux-only. It requires a supported unlocked OS keyring and fails closed if unavailable.</li>
+  <li>Chrome extensions have partial Electron compatibility; DNR and Widevine are not supported by the stock runtime.</li>
+  <li>Incognito, automatic browser security updates and full browser sync are not implemented.</li>
+  <li>This is an experimental personal browser, not independently security-audited. See <a href="SECURITY-REVIEW.md">the implementation review</a>.</li>
+</ul>
 
-Enabled by default if the existing master blocker is enabled. Settings →
-Privacy has an independent toggle. Disable Aggressive mode or the master
-blocker to remove active local hooks and stop additional network filtering.
-Reload YouTube/YT Music tabs after any change for clean initial player data.
+<details>
+  <summary><b>Development history and third-party credits</b></summary>
+  <p><a href="docs/DEVELOPMENT-HISTORY.md">Detailed beta changelog and test notes</a> · <a href="debian/usr/share/doc/jelajah/THIRD_PARTY_NOTICES">Third-party notices and upstream licenses</a>.</p>
+  <p>Design references: <a href="https://github.com/ryandaaa/gotion-native">Gotion Native</a> and <a href="https://github.com/ryandaaa/taste">TASTE.md</a>. Runtime and third-party assets retain their upstream licenses. No project-level license has been declared yet.</p>
+</details>
 
-- Existing EasyList/EasyPrivacy network filtering is preserved. Additional
-  narrow ad endpoint/domain blocking is restricted to YouTube top-level web
-  pages. It does not block googlevideo.com or the YouTube player API.
-- A bundled sandboxed, context-isolated preload invokes Electron's
-  `contextBridge.executeInMainWorld` before the site's inline scripts. The
-  module prunes known ad fields from player-shaped JSON, actual player endpoint
-  JSON/XHR and early initial player response; unrelated JSON is left alone.
-  No external scripts, remote payloads, telemetry, Node or arbitrary IPC are
-  exposed to sites. No certificate validation or webSecurity changes.
-- A site-scoped fallback observes ad state in the actual video player, clicks
-  available skip controls, otherwise mutes/accelerates/seeks seekable ad
-  segments. It restores the previous mute/rate when the ad exits, or on
-  disable; normal content is not intentionally altered. This is not a claim
-  of guaranteed ad-free playback. Server-side ad insertion or player updates
-  can defeat these techniques; disable the experimental toggle if needed.
-- This is original local code informed by the following public references,
-  not a bundled copy of those extensions or their runtime configuration:
-  n2ynzero/YouTube-Desktop-App (MIT), anto0102/Emy (MIT),
-  MartinBraquet/youtube-adblock (Unlicense), pear-devs/pear-desktop PR #4690
-  (open proposal). Official Electron context isolation/contextBridge docs:
-  https://www.electronjs.org/docs/latest/api/context-bridge/
-  https://www.electronjs.org/docs/latest/tutorial/context-isolation
-  `executeInMainWorld` is experimental; verified in the pinned runtime.
-
-Validation: `node --test youtube-guard.test.cjs`; `youtube_native_test.py`
-uses a loopback HTTPS fixture containing synthetic player JSON and a simulated
-video element, with test-only hostname mapping and a pinned local certificate
-public key. This checks true document-start injection, request blocking, normal
-playback state restoration, actual switches, lookalike/non-YouTube isolation
-and absence of privileged globals. No live YouTube ad or actual media was
-requested; real platform compatibility requires owner testing. Run existing
-native_test.py for previous browser regressions. Test CLI flags are not in
-the installed browser.
-
-## Beta 8 — Spotify desktop compatibility (experimental)
-
-This is a compatibility and diagnosis release, not an ad-free Spotify
-implementation. The known stable Beta 7 engine (Electron 45.8.2 /
-Chromium 156.0.8078.159), YouTube guard, profile, and normal browser
-behavior are preserved. Spotify's getapp/mobile fallback motivated a
-desktop Chromium user-agent only on https://open.spotify.com; it is derived
-from the actual Chromium major version. Ordinary sites and lookalikes keep the
-original Jelajah user-agent, including navigation and redirect tests. No
-falsified media capabilities, DRM bypass, sign-in or premium tier bypass.
-
-Settings → Navigation → Spotify desktop compatibility can be disabled.
-Reload Spotify after toggling. The protected-media permission is restricted
-to managed top-level content exactly at https://open.spotify.com when this
-setting is enabled; it does not grant camera/microphone or other permissions.
-"Check protected playback" queries standard EME support in an open Spotify
-tab. It does not create media keys, request a license, fetch media, or play.
-On the packaged stock runtime, a secure local fixture got NotSupportedError
-from the Widevine capability query. A different official licensed
-Widevine-capable Electron distribution/CDM may be necessary for full Spotify
-playback. Beta 8 does not bundle or install a CDM, and live Spotify playback
-remains unverified. Do not replace a working browser expecting ad-free Spotify.
-
-Validation: node --test spotify-compat.test.cjs; spotify_native_test.py
-uses loopback HTTPS with an ephemeral pinned test certificate and test-only
-host mappings to verify actual request and JS user agents, two-way redirects,
-non-target isolation, toggle, and the restricted capability check without
-requesting actual media. Existing YouTube/ordinary navigation regressions are
-run separately.
-
-References: official Electron session/webContents APIs and Spotify web
-player help. Blockify Desktop's public code shows that its separate app
-uses CastLabs ECS and a restricted protected-media permission. No code from
-that project is bundled.
-
-## Beta 9 — Dwindle-inspired native tiled browsing
-
-The external main panel touches top, bottom and right window edges with
-only a thin left separator. The loading track moves to the top of the
-sidebar chrome, so it no longer reserves a strip above the website.
-No surrounding pane borders: internal 8px dividers are the only gutter.
-
-Open multiple website tabs, then drag a tab from the expanded sidebar to
-an edge of the active website or an existing native pane. A temporary
-native drop preview shows left/right/top/bottom. Release to recursively
-split that target. Up to six website panes per workspace; each has its
-own existing WebContentsView, navigation, scroll state and zoom.
-Move an existing pane by dragging its sidebar tab onto another pane.
-Drop outside the content or press Escape to cancel. The tab menu offers
-an alternate Split with selection, sibling swap, detach pane and exit
-tiled view. Click a pane to focus it, or use Ctrl+Shift+F6 to cycle focus.
-Drag either divider, double-click to reset or use its arrow keys.
-A different selected tab suspends the layout; selecting a member resumes
-it. Layout survives profile reload. Closing a member collapses its branch
-and keeps remaining tabs. Built-in local pages stay single.
-
-The stock Electron 45.8.2 runtime, YouTube guard, browser permissions
-and Spotify desktop compatibility remain the same. The separate official
-CastLabs ECS 45.5.0+wvcus public release was downloaded and verified for
-a local Widevine capability experiment, but components.whenReady()
-reported "Failed to install required components" in the test environment.
-ECS and any CDM are NOT included in Beta 9. No protected media was requested.
-We stopped that experiment as requested; full Spotify playback is not
-claimed.
-
-Validation: node --test tiling.test.cjs; tiling_native_test.py tests actual
-native drag/drop helper rendering, focus, two nested divider axes,
-retiling, three independently rendered local fixtures, navigation,
-sidebar collapse/hover, session persistence and closing branches.
-Existing native and YouTube regressions remain in the source package.
-
-## Beta 10 — One continuous canvas
-
-The website workspace retains 12px top-left and bottom-left corners only,
-flush against the other three window edges. The compact toolbar owns the
-outer top corner when the sidebar is collapsed. Two small trusted,
-sandboxed, transparent local corner views clip only the outer slivers of
-the native website canvas without altering page content or rebuilding it
-as an iframe. Inside the native Dwindle group, dividers are one DIP wide;
-drag, keyboard resizing and double-click reset remain available.
-Active tabs get a neutral gray surface with no leading split-membership
-stripe. On hover the collapsed rail extends in place across the content,
-with aligned icons, no floating border, shadow or outer gap. Page bounds
-stay unchanged. Stock Electron, profile, extension limits and YouTube
-guard remain unchanged. Widevine is not bundled.
-
-Visual and interaction tests exercise isolated profiles and synthetic local
-sites; physical Debian/GNOME verification remains with the owner.
-
-## Beta 11 — Expanded sidebar on hover
-
-The collapsed rail temporarily opens the same expanded sidebar layout,
-including navigation, address input and suggestions, tab labels, spaces and
-horizontal footer. Its native overlay covers the existing website(s), never
-resizing their bounds. The two curved 12px edge slivers mirror the stacked
-content-card silhouette; the remainder of the overlay is transparent beyond
-the sidebar edge. The native collapsed toolbar remains behind the temporary
-overlay, as part of the unchanged content area. Hover address typing preserves
-the input and suggestion nodes. Moving away closes the overlay. The pinned
-expanded sidebar and Dwindle resizing behavior remain unchanged.
-Native mouse entry into another pane or the chrome also closes the transient sidebar; tested with X11 pointer movement.
-
-## Beta 12 — Fixed tab lanes
-
-Collapsed, pinned-expanded and temporary-hover sidebars now use identical
-favicon coordinates and 38px tab rows. The hidden address and section
-headings reserve their vertical slots in the rail; the rail does not center
-icons within an animating width. An overflowing hover tab list preserves the
-rail's scroll offset near its end. Tab menu and close buttons show only
-their bare icons on row hover/focus, with a subtle background only when
-directly hovered or pressed. The contrast, focus outlines and shortcuts
-remain available. Full hover layout and overlay page geometry are unchanged.
-
-## Beta 13 — WhatsApp Web desktop compatibility
-
-WhatsApp Web's unsupported-browser message can be triggered by the custom
-Electron user-agent token even while the embedded Chromium is newer than
-the site's minimum. For HTTPS web.whatsapp.com only, Jelajah reports its
-actual desktop Chromium major without application-specific UA tokens. The
-request header and document UA agree for direct navigation; redirects are
-handled by the existing site-bound compatibility path. Unrelated sites,
-lookalikes, and Spotify's separate preference keep their existing identity.
-Disable the new Settings → Navigation → WhatsApp Web compatibility switch
-and reload the tab to revert. No network proxy, certificate changes, script
-injection, authentication bypass, or account data are included in the app.
-No camera/mic permission is granted by this change. Linked-device login,
-messaging and calls still require a real user test on Debian.
-
-## Beta 14 — Native address-bar focus
-
-The first click or keyboard focus selects the full displayed address;
-subsequent clicks retain normal caret/selection behavior. A passive compact
-autocomplete view must not take the native keyboard focus from the main
-chrome renderer when mounted or updated. Ctrl+L explicitly restores native
-chrome focus before selecting the URL. Hover's in-place suggestion updates
-preserve the actual input and selection instead of recreating it. Escape
-restores the current URL. Browser metadata updates do not rebuild a
-currently edited address bar. No site permissions, user-agent policy,
-adblock rules, or profile storage changed. Test with
-`omnibox-native-test.py` in an isolated profile and Xvfb using X11/XTest.
-The single native overlay renderer is preloaded and retained privately for
-the window lifetime so its first display cannot interrupt rapid typing.
-The initial compact suggestion reveal is debounced by 120ms; subsequent
-keystrokes update the same popup immediately. Website metadata is patched
-in-place, preserving the address input even if another Dwindle pane changes
-its page title repeatedly.
-
-## Beta 15 — Main-panel toolbar and pinned tabs
-Address and browser controls live in the main panel in both sidebar modes. The toolbar is permanent by default; its adjacent pin toggle enables auto-hide. The top edge or Ctrl+L reveals the toolbar over the page without reflow. Ctrl+L focuses and selects the active URL. Pinned tabs now appear in a searchable sidebar popover with select, unpin and close actions. Fixed favicon lanes no longer reserve an invisible address or section-heading slot. The toolbar preference persists. Existing profile, ad blocking, WhatsApp compatibility and Widevine limitations are unchanged.
-
-## Beta 16 — Pointer-reactive New Tab
-A subtle, dependency-free canvas dot grid appears only on New Tab, follows the current canvas wash and theme, and locally repels and enlarges dots near the pointer. It uses dirty-region rendering and stops repainting after the cursor settles; it is static under reduced motion and cleaned up on page exit. The Pinned icon is optically larger and bolder without changing its lane.
-
-## Beta 17 — Media, commands, inline completion, native theme
-A compact sidebar mini-player appears for real media sessions. It follows background tabs and exposes play/pause, previous/next when the site exposes supported track controls, and source navigation. Art is read from an already-loaded image if permitted; otherwise the favicon is used. Media metadata and controls remain local. Site-specific compatibility may vary; tested with a silent local media fixture, not live streaming.
-Ctrl+K opens a full-height right-hand native overlay with tab, bookmark, history and command search, without resizing a web page or tiled pane. Enter selects, arrows navigate, Esc closes. The omnibox completes local visited domains without network suggestion calls; g offers google.com and selects the suffix. Deletions, paste and IME composition are not auto-completed.
-Native theme preference is persisted before creating the next BrowserWindow and applied on changes using Electron nativeTheme. On X11, optional x11-utils/xprop sets Jelajah's own GTK theme variant hint. No global theme setting changes. Settings offers an optional restart if the window frame still differs. GNOME/Mutter/Wayland's final decoration appearance depends on the compositor; verified X11 hint, not actual GNOME frame colors.
-
-## Beta 18 — Gotion-inspired command canvas
-The right command palette now reveals the continuous browser wash rather than a foreground white card. Mirrored 12px corner masks create the appearance of a rounded central card while leaving website and Dwindle geometry unchanged. The palette remains keyboard-accessible with the existing commands and local search. Native title bar behavior is unchanged.
-
-## Beta 19 — Interface scale, right-click shortcuts, restore closed tab, password vault
-Interface scale is independent from native external website zoom. Choose 100%, 110%, 125% or 150% in Settings; the sidebar, toolbar, internal pages, native overlays and card corners scale together. The command palette now animates the native view's actual position on entry/exit, respecting reduced motion.
-Right-click the sidebar for keyboard-action buttons, or right-click a tab for relevant context actions, including tiling. Ctrl+Shift+T restores closed tabs and navigation history, including a compatible saved split tree when all other members remain and the tree was not rearranged. Jelajah remains a single-window browser; normal startup restores its saved workspace/tab session.
-Passwords is an experimental local-only vault. Import CSV from common browser/password-manager formats or add/edit/delete manually. Only HTTPS origins are accepted. Exact origin and same-origin login form checks gate user-selected fill; no automatic submission, cross-frame fill, password export, cloud sync or passkeys. Offer-to-save is off until explicitly enabled; reload pages after enabling, and only a standard same-origin POST form submitted by a user gesture can offer to save/update. The prompt does not establish login success. CSV import preserves existing duplicates and never copies the source plaintext export into the vault; remove the CSV yourself if no longer needed.
-The vault uses AES-256-GCM with a random key wrapped through the pinned Electron 45 Linux safeStorage API. It refuses unknown/basic-text backends and rejects a v10 fallback, stores only authenticated ciphertext in a mode-0600 file, and refuses overwrite after a decryption/integrity error. It is not protection from arbitrary malicious software running as the same OS user or a compromised website after explicit fill. No real credentials were used in tests. Actual GNOME Keyring integration is not verified in the cloud VM because Unix sockets are unavailable; test a dummy credential on your OS before importing real passwords. No-keyring behavior and encrypted vault/operation logic are covered by native fail-closed and dummy adapter tests.
-
-## Beta 20 — Find, downloads, audio, and cursor context menus
-Ctrl+F opens a compact native overlay on the focused website pane. Chromium performs native match highlighting, count and next/previous navigation; Escape clears it. Ctrl+J opens local download history with progress, cancel, pause/resume when supported, open file/folder, and optional save dialog. Downloads never open automatically; executable files receive a confirmation. On restart incomplete downloads are marked interrupted; history-only removal never deletes the file.
-Tabs now display an audio control while playing/audible or muted. Mute settings persist per tab independently of media play/pause. The browser-owned right-click menus anchor at real cursor coordinates, flip when space is insufficient, and preserve the expanded hover rail's geometry. No cloud service or synchronization added.
-
-## Beta 21–25 — Local browser essentials
-
-- **21:** Site controls in the address bar, per-site blocking and zoom, and
-  exact-origin permissions for camera, microphone, notifications, location and
-  clipboard. Ask / Allow / Block; no hidden permission grants.
-- **22:** MRU tab switching (Ctrl+Tab; Ctrl+Shift+Tab reverses), Paste & Go from
-  the address context menu, move tab to another workspace, and open link into
-  an adjacent Dwindle pane from the website context menu.
-- **23:** Optional MPRIS integration via python3-gi, desktop download-completion
-  notification, URL scheme and desktop MIME registration, and normal single-
-  instance URL handoff. No default browser setting is changed automatically.
-- **24:** Opt-in memory saver: 10/15/30/60 minute inactivity intervals or a manual
-  sweep; excludes visible, pinned, active, playing, downloading, loading and
-  detected unsaved form tabs. Reopening a suspended tab creates a new renderer
-  and reloads the page; in-page JS state can be lost.
-- **25:** Atomic crash recovery, local JSON export/import of open workspaces
-  with split layouts, on-demand EasyList/EasyPrivacy refresh and implementation
-  security review. No cloud accounts, telemetry, synchronization or remote
-  backup. See SECURITY-REVIEW.md for limitations.
-
-The test-only launch switch `--jelajah-isolated-test` is for temporary isolated
-profiles inside the restricted test environment; it requires an explicit remote
-debugging port and skips the native single-instance socket. Regular launches
-do not use this flag. Native tests are local disposable fixtures only; real
-GNOME/Isle, keyring, camera/microphone and notification service remain user-side
-compatibility checks.
-
-Download rows use quiet monochrome file-type icons (images, PDFs, documents,
-archives, audio/video, source files and application packages). Classification
-is based on filename extension only, not proof that a file is safe or valid.
-
-## Beta 26 — Mature icons & compact permission controls
-
-Every browser-owned interface icon is sourced from the official Lucide Static
-1.96.0 package (50 selected glyphs, approximately 10 KB of generated SVG
-markup). No icon font, CDN or runtime network dependency. Dimensions, layout and
-website favicons remain unchanged. The upstream ISC/MIT notices are included in
-app/LUCIDE-LICENSE.txt. To reproduce the subset, download the pinned official
-npm archive and run generate-lucide-icons.py; the archive SHA-512 is verified.
-Official reference: https://lucide.dev/license.
-
-Site controls use one accessible local dropdown per permission, with Ask,
-Allow and Block choices, a check on the current selection, keyboard support
-and reduced-motion behavior. Permission IPC and exact-origin policy are
-unchanged. HTTP sensitive controls remain disabled.
-
-Context menus now dismiss on an outside pointer click in either the shell or
-a native website view. The nested menu inside an expanded hover sidebar
-dismisses independently while the sidebar remains open. Menu actions and
-right-click repositioning are preserved.
-
-## Beta 27 — Full-width utilities and graceful media teardown
-
-- Settings, History, Bookmarks, Passwords, Downloads and Extensions expand
-  to the available workspace width, respecting the surrounding gutter.
-  Existing search fields are below the main page heading. New Tab keeps
-  its centered editorial composition.
-- Back and Forward join the top row of the sidebar. The narrow collapsed
-  rail reveals them when the hover sidebar opens; Alt+Left/Right also work
-  on native web pages. Address bar behavior is unchanged.
-- Guard native WebContents handles and their tab identity during process and
-  tab teardown. Late media-paused/audio events cannot dereference a released
-  native view. Stop MPRIS and media/memory timers on actual shutdown; mark the
-  session clean only once quitting commits. Canceled beforeunload navigation
-  retains playback and the browser remains interactive.
-- Shutdown tests use disposable local synthetic audio and the actual X11
-  WM_DELETE_WINDOW message. No streaming credentials or music are fetched.
-- Bundled upstream font and icon licenses and filter attribution are retained.
+<br />
+<div align="center"><sub>Built to browse. Not to become an ecosystem.</sub></div>

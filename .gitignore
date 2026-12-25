@@ -4,6 +4,8 @@ node_modules/
 
 __pycache__/
 *.log
-*.png
+Jelajah-Beta*.png
+Beta*-Preview-*.png
 release-check/
 stage/
+dist/

@@ -1,6 +1,6 @@
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),os=require('node:os'),path=require('node:path'),crypto=require('node:crypto'),{EventEmitter}=require('node:events');
 const {createService}=require('./app/password-service.cjs');
-test('native CSV import, explicit fill, submitted login confirmation, metadata-only IPC, and no keyring fail-closed',async()=>{
+test('native CSV import, explicit fill, submitted login confirmation, metadata-only IPC, and no keyring fail-closed',{skip:process.platform!=='linux'?'Linux keyring integration fixture':false},async()=>{
  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'jelajah-service-test-')),file=path.join(dir,'vault.enc'),csv=path.join(dir,'dummy.csv'),key=crypto.randomBytes(32);
  let backend='gnome_libsecret',dialogs=[],menu=null,fillCode=null,events=[],response=1,prefs={passwordSave:false,passwordNever:[]};
  const safeStorage={getSelectedStorageBackend:()=>backend,isEncryptionAvailable:()=>true,encryptString(s){const i=crypto.randomBytes(12),e=crypto.createCipheriv('aes-256-gcm',key,i);return Buffer.concat([Buffer.from('v11'),i,e.update(s),e.final(),e.getAuthTag()])},decryptString(b){const d=crypto.createDecipheriv('aes-256-gcm',key,b.subarray(3,15));d.setAuthTag(b.subarray(-16));return Buffer.concat([d.update(b.subarray(15,-16)),d.final()]).toString('utf8')}};
