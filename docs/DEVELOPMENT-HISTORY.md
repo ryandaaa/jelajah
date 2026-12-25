@@ -376,3 +376,12 @@ right-click repositioning are preserved.
 - New Tab types its locally selected welcome headline once per tab,
   reserving final geometry, with an accessible heading and blinking caret.
   Reduced motion displays the full headline with a still caret.
+
+## Beta 29 — Tab management and tile focus
+
+- Ctrl+Shift+M or the tiled-tab context menu temporarily maximizes one native pane, retaining the original nested tree and zoom. Restore with the same command.
+- Drag a regular or hover-sidebar tab vertically to reorder; dragging over web content still shows the native Dwindle helper. The insertion indicator exists only during a drag.
+- Ctrl-click toggles selection; Shift-click selects a contiguous range. A contextual menu allows group move or close; pinned tabs are intentionally excluded from bulk selection. Ordinary clicks clear selection and still activate a tab.
+- Rename/reset is a local display alias, independent of the page's title and URL. Renames persist in sessions and workspace export/import.
+- Close other tabs, close below, and merge exact-URL duplicates require confirmation. Pinned, loading, playing, downloading and detected dirty tabs are preserved. The native WebContents close waits for beforeunload, with a bounded wait; pages that decline are not forced closed. Duplicate merge retains the selected original, not merged navigation history. Closed tabs remain recoverable using Ctrl+Shift+T.
+- No automatic deduplication, network calls, cloud data, or permanent extra toolbar controls.

@@ -26,7 +26,7 @@ function createSessionStore(dir){
 }
 function exportWorkspaces(state){
  if(!validState(state))throw Error('Invalid workspace state');return {format:'jelajah-workspaces',version:1,spaces:state.spaces.map(name=>{
-  const tabs=state.tabs.filter(t=>t.space===name).map(t=>({id:t.id,entry:cleanEntry(t.entries[t.pos]),pinned:t.pinned===true,zoom:Number.isFinite(t.zoom)?Math.max(.5,Math.min(2.5,t.zoom)):1,muted:t.muted===true})).filter(t=>t.entry);
+  const tabs=state.tabs.filter(t=>t.space===name).map(t=>({id:t.id,entry:cleanEntry(t.entries[t.pos]),pinned:t.pinned===true,...(typeof t.customTitle==='string'&&t.customTitle.trim()?{customTitle:t.customTitle.trim().slice(0,120)}:{}),zoom:Number.isFinite(t.zoom)?Math.max(.5,Math.min(2.5,t.zoom)):1,muted:t.muted===true})).filter(t=>t.entry);
   const raw=state.splits?.[name],split=Tiles.valid(raw,tabs.filter(t=>t.entry.kind==='external').map(t=>t.id))?cleanTree(raw):null;
   return {name,tabs,activeId:tabs.some(t=>t.id===state.activeBySpace?.[name])?state.activeBySpace[name]:tabs[0]?.id||null,split}
  })}
@@ -35,7 +35,7 @@ function importWorkspaces(value){
  if(!value||value.format!=='jelajah-workspaces'||value.version!==1||!Array.isArray(value.spaces)||value.spaces.length>20)throw Error('Invalid workspace file');
  let total=0;const result=[];
  for(const s of value.spaces){if(!s||typeof s.name!=='string'||!s.name.trim()||s.name.length>120||!Array.isArray(s.tabs)||s.tabs.length>100)throw Error('Invalid workspace');
-  const seen=new Set(),tabs=[];for(const t of s.tabs){if(!t||!idOK(t.id)||seen.has(t.id))throw Error('Invalid tab');seen.add(t.id);const entry=cleanEntry(t.entry);if(!entry)throw Error('Invalid URL');tabs.push({id:t.id,entry,pinned:t.pinned===true,zoom:Number.isFinite(t.zoom)?Math.max(.5,Math.min(2.5,t.zoom)):1,muted:t.muted===true})}
+  const seen=new Set(),tabs=[];for(const t of s.tabs){if(!t||!idOK(t.id)||seen.has(t.id))throw Error('Invalid tab');seen.add(t.id);const entry=cleanEntry(t.entry);if(!entry)throw Error('Invalid URL');tabs.push({id:t.id,entry,pinned:t.pinned===true,...(typeof t.customTitle==='string'&&t.customTitle.trim()?{customTitle:t.customTitle.trim().slice(0,120)}:{}),zoom:Number.isFinite(t.zoom)?Math.max(.5,Math.min(2.5,t.zoom)):1,muted:t.muted===true})}
   total+=tabs.length;if(total>200)throw Error('Too many tabs');
   const split=Tiles.valid(s.split,tabs.filter(t=>t.entry.kind==='external').map(t=>t.id))?cleanTree(s.split):null;
   result.push({name:s.name.trim(),tabs,activeId:tabs.some(t=>t.id===s.activeId)?s.activeId:tabs[0]?.id||null,split})

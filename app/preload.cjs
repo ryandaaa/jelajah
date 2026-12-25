@@ -2,7 +2,7 @@
 const {contextBridge,ipcRenderer}=require('electron');
 const invoke=(name,...args)=>ipcRenderer.invoke('jelajah:'+name,...args);
 contextBridge.exposeInMainWorld('nativeJelajah',{
- show:(id,url,dir=0,muted=false,pinned=false)=>invoke('show',id,url,dir,muted,pinned),showTiles:spec=>invoke('show-tiles',spec),splitPreview:rect=>invoke('split-preview',rect),focusPane:id=>invoke('focus-pane',id), bounds:(rect)=>invoke('bounds',rect), close:(id)=>invoke('close',id), reload:(id)=>invoke('reload',id),
+ show:(id,url,dir=0,muted=false,pinned=false)=>invoke('show',id,url,dir,muted,pinned),showTiles:spec=>invoke('show-tiles',spec),splitPreview:rect=>invoke('split-preview',rect),focusPane:id=>invoke('focus-pane',id), bounds:(rect)=>invoke('bounds',rect), close:(id)=>invoke('close',id),bulkClose:(ids,mode)=>invoke('bulk-close',ids,mode), reload:(id)=>invoke('reload',id),
  zoom:(id,factor)=>invoke('zoom',id,factor), overlay:spec=>invoke('overlay',spec), hideOverlay:(animate=false)=>invoke('overlay-hide',animate), checkOverlayFocus:()=>invoke('overlay-focus-check'), installStore:value=>invoke('install-store',value),
  info:()=>invoke('info'),extensions:()=>invoke('extensions'), installExtension:()=>invoke('install-extension'), toggleExtension:(id)=>invoke('toggle-extension',id), removeExtension:(id)=>invoke('remove-extension',id), popup:(id)=>invoke('popup',id),
  blocker:()=>invoke('blocker'), toggleBlocker:()=>invoke('toggle-blocker'),toggleAggressive:()=>invoke('toggle-aggressive'),toggleSpotify:()=>invoke('toggle-spotify'), toggleWhatsApp:()=>invoke('toggle-whatsapp'),spotifyStatus:()=>invoke('spotify-status'), toggleSite:(url)=>invoke('toggle-site',url), copy:(text)=>invoke('copy',text),

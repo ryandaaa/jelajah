@@ -4,13 +4,15 @@ const root=document.getElementById('overlay-root');let mode='',width=0,initialSi
 const send=(kind,data={},value='',key='',rect=null)=>window.jelajahOverlay.send({kind,data,value,key,rect});
 let sidebarDrag=null,sidebarDragSuppressUntil=0;
 function dragPoint(e){return {x:e.clientX,y:e.clientY}}
+function dragReorder(e,id){for(const r of root.querySelectorAll('.reorder-before,.reorder-after'))r.classList.remove('reorder-before','reorder-after');const rail=root.querySelector('.sidebar')?.getBoundingClientRect();if(!rail||e.clientX<rail.left||e.clientX>=rail.right)return {tab:id};const row=[...root.querySelectorAll('.tab-row')].find(r=>{const b=r.getBoundingClientRect();return e.clientY>=b.top&&e.clientY<b.bottom&&r.querySelector('[data-tab]')?.dataset.tab!==id});if(!row)return {tab:id};const b=row.getBoundingClientRect(),side=e.clientY<b.top+b.height/2?'before':'after';row.classList.add('reorder-'+side);return {tab:id,reorderTab:row.querySelector('[data-tab]').dataset.tab,reorderSide:side}}
+
 function finishSidebarDrag(e,cancel=false){
  const d=sidebarDrag;if(!d||d.pointerId!==e.pointerId)return;sidebarDrag=null;
- if(d.dragging){sidebarDragSuppressUntil=Date.now()+400;send(cancel?'hover-drag-cancel':'hover-drag-end',{tab:d.id},'','',dragPoint(e));e.preventDefault()}
+ if(d.dragging){sidebarDragSuppressUntil=Date.now()+400;send(cancel?'hover-drag-cancel':'hover-drag-end',dragReorder(e,d.id),'','',dragPoint(e));for(const r of root.querySelectorAll('.reorder-before,.reorder-after'))r.classList.remove('reorder-before','reorder-after');e.preventDefault()}
  else send(cancel?'hover-drag-cancel':'hover-drag-disarm',{tab:d.id},'','',dragPoint(e));
 }
 root.addEventListener('pointerdown',e=>{
- if(mode!=='sidebar'||e.button!==0||e.target.closest('.hover-menu,.pinned-popover'))return;
+ if(mode!=='sidebar'||e.button!==0||e.ctrlKey||e.metaKey||e.shiftKey||e.target.closest('.hover-menu,.pinned-popover'))return;
  const b=e.target.closest('[data-tab]');if(!b)return;
  sidebarDrag={id:b.dataset.tab,pointerId:e.pointerId,x:e.clientX,y:e.clientY,dragging:false};
  send('hover-drag-arm',{tab:b.dataset.tab},'','',dragPoint(e));
@@ -19,7 +21,7 @@ root.addEventListener('pointerdown',e=>{
 document.addEventListener('pointermove',e=>{
  const d=sidebarDrag;if(!d||d.pointerId!==e.pointerId)return;
  if(!d.dragging&&Math.hypot(e.clientX-d.x,e.clientY-d.y)>7)d.dragging=true;
- if(d.dragging){send('hover-drag-move',{tab:d.id},'','',dragPoint(e));e.preventDefault()}
+ if(d.dragging){send('hover-drag-move',dragReorder(e,d.id),'','',dragPoint(e));e.preventDefault()}
 });
 document.addEventListener('pointerup',e=>finishSidebarDrag(e));
 document.addEventListener('pointercancel',e=>finishSidebarDrag(e,true));
@@ -79,6 +81,7 @@ window.jelajahOverlay.onRender(spec=>{
    else{input.focus({preventScroll:true});try{input.setSelectionRange(focused.start,focused.end,focused.direction)}catch{}}
   }
  }}
+ if(mode==='menu'&&root.querySelector('#rename-tab-input')&&!same){root.querySelector('#rename-tab-input').focus();root.querySelector('#rename-tab-input').select()}
  if(mode==='menu'&&focusedSite){const trigger=[...root.querySelectorAll('[data-site-toggle]')].find(el=>el.dataset.siteToggle===focusedSite);trigger?.focus({preventScroll:true})}
  requestAnimationFrame(()=>{
   if(mode==='sidebar'&&initialSidebarScroll!==null){const list=root.querySelector('.tabs-scroll');if(list)list.scrollTop=initialSidebarScroll}
@@ -106,7 +109,7 @@ root.addEventListener('click',e=>{
  if(!button){if(mode==='toolbar'&&!e.target.closest('.auto-web-toolbar'))send('toolbar-dismiss');if(mode==='command'&&!e.target.closest('.command-card'))send('command-dismiss');return;}
  // Form buttons must let the form's submit event run.
  if(button.getAttribute('type')==='submit'||(button.closest('form')&&!button.dataset.action&&!button.dataset.suggestion))return;
- e.preventDefault();let r=button.getBoundingClientRect();send('click',{...button.dataset},'', '',{x:r.x,y:r.y,width:r.width,height:r.height});
+ e.preventDefault();let r=button.getBoundingClientRect();send('click',{...button.dataset,...(button.dataset.tab?{tabModifier:e.shiftKey?'range':e.ctrlKey||e.metaKey?'toggle':''}:{})},'', '',{x:r.x,y:r.y,width:r.width,height:r.height});
 });
 root.addEventListener('scroll',e=>{if(mode==='sidebar'&&e.target.matches('.tabs-scroll')){
  // Initial browser layout may round the offset by one DIP. Only genuine

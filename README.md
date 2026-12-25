@@ -6,7 +6,7 @@
   <p>
     <a href="https://github.com/ryandaaa/jelajah/actions/workflows/build-desktop.yml"><img src="https://github.com/ryandaaa/jelajah/actions/workflows/build-desktop.yml/badge.svg" alt="Desktop builds" /></a>
     <br />
-    <sub>Beta 28 · Electron 45.8.2 · Chromium</sub>
+    <sub>Beta 29 · Electron 45.8.2 · Chromium</sub>
   </p>
   <p>
     <a href="#download"><b>Download</b></a> ·
@@ -26,11 +26,11 @@
   <tr>
     <td width="50%" valign="top">
       <h3>01 / Make room</h3>
-      An unobtrusive vertical tab rail, local workspaces, pinned tabs, a command palette, and a sidebar that expands when needed.
+      An unobtrusive vertical tab rail, local workspaces, pinned tabs, a command palette, and a sidebar that expands when needed. Reorder, rename, multi-select and safely close or merge duplicate tabs.
     </td>
     <td width="50%" valign="top">
       <h3>02 / Split any way</h3>
-      Dwindle-inspired recursive tiling with independent Chromium views. Drag a website tab from the regular or hover sidebar toward a pane, then resize its ghost divider.
+      Dwindle-inspired recursive tiling with independent Chromium views. Drag a website tab from the regular or hover sidebar toward a pane, then resize its ghost divider. Temporarily focus one tile and restore the layout with Ctrl+Shift+M.
     </td>
   </tr>
   <tr>

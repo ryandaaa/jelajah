@@ -19,8 +19,8 @@ test('memory saver excludes active, pinned, media, loading, downloads and dirty 
 });
 function state(){return {version:1,theme:'dark',spaces:['Personal'],space:'Personal',tabs:[{id:'first',space:'Personal',entries:[{kind:'external',url:'https://example.test/a',title:'A',password:'never-export'}],pos:0,pinned:true,zoom:1.25},{id:'second',space:'Personal',entries:[{kind:'external',url:'https://example.test/b',title:'B'}],pos:0}],activeBySpace:{Personal:'second'},splits:{Personal:tiles.split('x',.5,tiles.leaf('first'),tiles.leaf('second'))},passwords:'never-export',cookies:'never-export'}}
 test('workspace export/import roundtrip local tabs and split, no passwords or cookies',()=>{
- const exported=session.exportWorkspaces(state());assert(!JSON.stringify(exported).includes('never-export'));const actual=session.importWorkspaces(exported);
- assert.equal(actual.total,2);assert.equal(actual.spaces[0].tabs[0].pinned,true);assert.equal(actual.spaces[0].tabs[0].zoom,1.25);assert.equal(actual.spaces[0].activeId,'second');assert.deepEqual(tiles.ids(actual.spaces[0].split),['first','second']);
+ const original=state();original.tabs[0].customTitle='Research';const exported=session.exportWorkspaces(original);assert(!JSON.stringify(exported).includes('never-export'));const actual=session.importWorkspaces(exported);
+ assert.equal(actual.total,2);assert.equal(actual.spaces[0].tabs[0].customTitle,'Research');assert.equal(actual.spaces[0].tabs[0].pinned,true);assert.equal(actual.spaces[0].tabs[0].zoom,1.25);assert.equal(actual.spaces[0].activeId,'second');assert.deepEqual(tiles.ids(actual.spaces[0].split),['first','second']);
  for(const url of ['file:///tmp/pw','javascript:alert(1)','https://user:pass@example.test/']){let bad=structuredClone(exported);bad.spaces[0].tabs[0].entry.url=url;assert.throws(()=>session.importWorkspaces(bad),/Invalid URL/)}
 });
 test('session store reports crash, restores previous backup when newest corrupt, clears marker after clean',()=>{
