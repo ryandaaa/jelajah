@@ -50,3 +50,14 @@ audit, certification, or guarantee of Chromium/Chrome security parity.
   default. Single-instance lock is used in normal launches. The isolated
   test-only switch requires an explicit remote-debugging port; do not launch
   that way for regular browsing.
+
+## Beta 31 follow-up: privacy boundaries
+
+Private windows use distinct in-memory Electron partitions and separate
+process-level temporary directories. The regular profile is not reused.
+Private browsing does not hide activity from websites, the network, OS-level
+monitoring, or deliberate downloads. Normal exit removes temporary runtime
+metadata; abrupt crashes may leave process metadata, not a recoverable
+Jelajah private browsing session. Cookie clearing uses Electron's documented
+registrable-domain scope, with explicit confirmation. This is an implementation
+review, not an independent security audit.

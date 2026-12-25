@@ -7,9 +7,9 @@ function safePath(p){return typeof p==='string'&&path.isAbsolute(p)&&p.length<40
 function count(n){return Number.isFinite(n)&&n>=0?Math.min(Math.floor(n),Number.MAX_SAFE_INTEGER):0}
 function createDownloads({file,directory,session,send,osShell,getWin,dialog,onDone=()=>{}}){
  let rows=[],ask=true,timer=null;const items=new Map(),selectedPaths=new Set();
- try{const raw=JSON.parse(fs.readFileSync(file,'utf8'));ask=raw.ask!==false;rows=(Array.isArray(raw.rows)?raw.rows:[]).filter(r=>r&&typeof r.id==='string'&&STATES.has(r.state)).slice(0,200).map(r=>({...r,name:fileName(r.name),path:safePath(r.path),state:['progressing','paused'].includes(r.state)?'interrupted':r.state,canResume:false,received:count(r.received),total:count(r.total)}))}catch{}
- function save(){const temp=file+'.'+crypto.randomUUID()+'.tmp';try{fs.writeFileSync(temp,JSON.stringify({ask,rows}),{mode:0o600,flag:'wx'});fs.renameSync(temp,file)}catch{}finally{try{fs.rmSync(temp,{force:true})}catch{}}}
- function snapshot(){return {ask,rows:rows.map(r=>({...r,exists:r.state==='completed'&&!!r.path&&fs.existsSync(r.path)}))}}
+ try{if(!file)throw Error('Private session');const raw=JSON.parse(fs.readFileSync(file,'utf8'));ask=raw.ask!==false;if(safePath(raw.directory))try{if(fs.statSync(raw.directory).isDirectory())directory=raw.directory}catch{}rows=(Array.isArray(raw.rows)?raw.rows:[]).filter(r=>r&&typeof r.id==='string'&&STATES.has(r.state)).slice(0,200).map(r=>({...r,name:fileName(r.name),path:safePath(r.path),state:['progressing','paused'].includes(r.state)?'interrupted':r.state,canResume:false,received:count(r.received),total:count(r.total)}))}catch{}
+ function save(){if(!file)return;const temp=file+'.'+crypto.randomUUID()+'.tmp';try{fs.writeFileSync(temp,JSON.stringify({ask,rows,directory}),{mode:0o600,flag:'wx'});fs.renameSync(temp,file)}catch{}finally{try{fs.rmSync(temp,{force:true})}catch{}}}
+ function snapshot(){return {ask,directory,rows:rows.map(r=>({...r,exists:r.state==='completed'&&!!r.path&&fs.existsSync(r.path)}))}}
  function emit(immediate=false){if(immediate){clearTimeout(timer);timer=null;save();send(snapshot());return}if(!timer)timer=setTimeout(()=>{timer=null;save();send(snapshot())},220)}
  function uniquePath(name){fs.mkdirSync(directory,{recursive:true});const ext=path.extname(name),base=name.slice(0,name.length-ext.length);for(let i=0;i<10000;i++){const p=path.join(directory,i?base+' ('+i+')'+ext:name);if(!fs.existsSync(p)&&!selectedPaths.has(p)){selectedPaths.add(p);return p}}throw Error('No unique download path')}
  function refresh(row,item,state){
@@ -37,6 +37,6 @@ function createDownloads({file,directory,session,send,osShell,getWin,dialog,onDo
    }
   }catch{return {...snapshot(),message:'Download action unavailable.'}}return snapshot();
  }
- return {snapshot,act,activeFor(wcId){return rows.some(r=>r.sourceId===wcId&&items.has(r.id))},setAsk(value){if(typeof value==='boolean'){ask=value;emit(true)}return snapshot()},openFolder(){try{fs.mkdirSync(directory,{recursive:true});osShell.openPath(directory).catch(()=>{})}catch{}return snapshot()},close(){save()}};
+ return {snapshot,act,activeFor(wcId){return rows.some(r=>r.sourceId===wcId&&items.has(r.id))},setDirectory(value){const p=safePath(value);try{if(!p||!fs.statSync(p).isDirectory())return {...snapshot(),message:'Choose an existing folder.'};directory=p;emit(true);return {...snapshot(),message:'Download folder updated.'}}catch{return {...snapshot(),message:'Download folder unavailable.'}}},setAsk(value){if(typeof value==='boolean'){ask=value;emit(true)}return snapshot()},openFolder(){try{fs.mkdirSync(directory,{recursive:true});osShell.openPath(directory).catch(()=>{})}catch{}return snapshot()},close(){save()}};
 }
 module.exports={createDownloads,fileName};

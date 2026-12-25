@@ -6,7 +6,7 @@
   <p>
     <a href="https://github.com/ryandaaa/jelajah/actions/workflows/build-desktop.yml"><img src="https://github.com/ryandaaa/jelajah/actions/workflows/build-desktop.yml/badge.svg" alt="Desktop builds" /></a>
     <br />
-    <sub>Beta 30 · Electron 45.8.2 · Chromium</sub>
+    <sub>Beta 31 · Electron 45.8.2 · Chromium</sub>
   </p>
   <p>
     <a href="#download"><b>Download</b></a> ·
@@ -36,11 +36,11 @@
   <tr>
     <td valign="top">
       <h3>03 / Keep it local</h3>
-      Bookmarks, history, preferences and open workspaces stay on the device. No account, cloud sync or telemetry is built in.
+      Bookmarks, history, preferences and open workspaces stay on the device. No account, cloud sync or telemetry is built in. Separate private windows use memory-only browsing sessions.
     </td>
     <td valign="top">
       <h3>04 / Less noise</h3>
-      EasyList and EasyPrivacy network filtering, per-site controls, optional YouTube-specific filtering and an opt-in memory saver.
+      EasyList and EasyPrivacy network filtering, per-site controls, optional YouTube-specific filtering and an opt-in memory saver, site-data clearing and a local renderer task manager.
     </td>
   </tr>
   <tr>
@@ -115,7 +115,7 @@ python scripts/build-platform.py --check-only</code></pre>
   <li>Profile data stays local; workspace exports do not include passwords or cookies.</li>
   <li>The password vault remains experimental and Linux-only. It requires a supported unlocked OS keyring and fails closed if unavailable.</li>
   <li>Chrome extensions have partial Electron compatibility; DNR and Widevine are not supported by the stock runtime.</li>
-  <li>Incognito, automatic browser security updates and full browser sync are not implemented.</li>
+  <li>Private windows isolate local session data, but do not provide anonymity; downloads remain on disk. Automatic browser security updates and full browser sync are not implemented.</li>
   <li>This is an experimental personal browser, not independently security-audited. See <a href="SECURITY-REVIEW.md">the implementation review</a>.</li>
 </ul>
 

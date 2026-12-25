@@ -1,0 +1,6 @@
+'use strict';
+const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),os=require('node:os'),path=require('node:path'),{EventEmitter}=require('node:events'),{createDownloads}=require('./app/download-manager.cjs');
+test('download directory persists normally but not in private sessions',()=>{
+ const root=fs.mkdtempSync(path.join(os.tmpdir(),'jelajah-download-dir-')),first=path.join(root,'first'),second=path.join(root,'second'),file=path.join(root,'download.json');fs.mkdirSync(first);fs.mkdirSync(second);
+ try{const build=f=>createDownloads({file:f,directory:first,session:new EventEmitter(),send:()=>{},osShell:{},dialog:{},getWin:()=>null});let n=build(file);assert.equal(n.snapshot().directory,first);assert.equal(n.setDirectory(second).directory,second);n.setAsk(false);n.close();n=build(file);assert.equal(n.snapshot().directory,second);assert.equal(n.snapshot().ask,false);assert.equal(n.setDirectory(path.join(root,'missing')).directory,second);const priv=build(null);assert.equal(priv.snapshot().directory,first);priv.setDirectory(second);priv.setAsk(false);priv.close();assert.equal(build(null).snapshot().directory,first);assert.equal(build(file).snapshot().directory,second)}finally{fs.rmSync(root,{recursive:true,force:true})}
+});

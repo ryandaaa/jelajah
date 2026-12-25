@@ -2,8 +2,8 @@
 const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto');
 const Tiles=require('./tiling.js');
 const LIMIT=16*1024*1024;
-const kinds=new Set(['home','journal','guide','history','library','settings','extensions','passwords','downloads','mountain','search']);
-const entryURLs={home:'jelajah://home',journal:'jelajah://journal',guide:'jelajah://guide',history:'jelajah://history',library:'jelajah://bookmarks',settings:'jelajah://settings',extensions:'jelajah://extensions',passwords:'jelajah://passwords',downloads:'jelajah://downloads',mountain:'jelajah://mountain',search:'jelajah://search'};
+const kinds=new Set(['home','journal','guide','history','library','settings','extensions','passwords','downloads','mountain','search','tasks']);
+const entryURLs={home:'jelajah://home',journal:'jelajah://journal',guide:'jelajah://guide',history:'jelajah://history',library:'jelajah://bookmarks',settings:'jelajah://settings',extensions:'jelajah://extensions',passwords:'jelajah://passwords',downloads:'jelajah://downloads',mountain:'jelajah://mountain',search:'jelajah://search',tasks:'jelajah://tasks'};
 function cleanTree(t){return t.kind==='leaf'?Tiles.leaf(t.id):Tiles.split(t.axis,t.ratio,cleanTree(t.first),cleanTree(t.second))}
 const idOK=id=>typeof id==='string'&&/^[a-z0-9_-]{1,80}$/i.test(id);
 function cleanEntry(e){if(!e||typeof e!=='object')return null;let url,kind=e.kind;
