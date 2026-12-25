@@ -6,7 +6,7 @@
   <p>
     <a href="https://github.com/ryandaaa/jelajah/actions/workflows/build-desktop.yml"><img src="https://github.com/ryandaaa/jelajah/actions/workflows/build-desktop.yml/badge.svg" alt="Desktop builds" /></a>
     <br />
-    <sub>Beta 29 · Electron 45.8.2 · Chromium</sub>
+    <sub>Beta 30 · Electron 45.8.2 · Chromium</sub>
   </p>
   <p>
     <a href="#download"><b>Download</b></a> ·
@@ -46,7 +46,7 @@
   <tr>
     <td valign="top">
       <h3>05 / Familiar essentials</h3>
-      Find in page, downloads, tab mute, MRU switching, zoom, local session recovery, keyboard shortcuts and workspace backups.
+      Find in page, downloads, tab mute, MRU switching, zoom, local session recovery, keyboard shortcuts and workspace backups. Custom search engines, clean URL copying, reader mode, local PDF and pane capture, optional picture-in-picture, and date-filtered history.
     </td>
     <td valign="top">
       <h3>06 / A little personality</h3>

@@ -1,0 +1,2 @@
+'use strict';const {test}=require('node:test'),assert=require('node:assert/strict'),R=require('./app/reader-tools.cjs');
+test('reader validates bounded plain text rather than page HTML',()=>{assert.equal(R.cleanArticle({title:'Short',blocks:[{kind:'p',text:'hi'}]}),null);const text='<script>alert(1)</script>'+ 'a'.repeat(410);const r=R.cleanArticle({title:'Title',blocks:[{kind:'p',text},{kind:'script',text:'evil'}]});assert.equal(r.blocks.length,1);assert.equal(r.blocks[0].text,text)});

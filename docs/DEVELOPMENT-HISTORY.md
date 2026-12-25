@@ -385,3 +385,11 @@ right-click repositioning are preserved.
 - Rename/reset is a local display alias, independent of the page's title and URL. Renames persist in sessions and workspace export/import.
 - Close other tabs, close below, and merge exact-URL duplicates require confirmation. Pinned, loading, playing, downloading and detected dirty tabs are preserved. The native WebContents close waits for beforeunload, with a bounded wait; pages that decline are not forced closed. Duplicate merge retains the selected original, not merged navigation history. Closed tabs remain recoverable using Ctrl+Shift+T.
 - No automatic deduplication, network calls, cloud data, or permanent extra toolbar controls.
+
+## Beta 30 — Browsing tools and history
+
+- Local search engine templates with explicit aliases, configurable default engine, and optional custom homepage for new tabs. No remote autocomplete.
+- Clean URL copies remove a conservative set of common tracking keys from the clipboard only; unknown encoding and signed URL parameters are preserved. Open in the system default browser is limited to HTTP(S); if Jelajah is recognized as default, the user is instructed to select another browser.
+- Reader mode extracts plain article text and headings, ignores forms/navigation, escapes all content and keeps article data only in memory. Not every page has readable article markup. Toggle back to the live source.
+- Print calls the native Chromium print dialog; Save as PDF and Capture active pane use explicit local save dialogs. Capture is of the visible pane, not a full-page scrolling screenshot. Picture-in-Picture uses the web platform capability and reports unavailable when unsupported.
+- Recently closed tabs are searchable in the command palette, and history supports a local inclusive date range alongside existing search and site filters. Filters operate on currently retained history.
