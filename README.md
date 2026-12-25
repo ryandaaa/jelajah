@@ -6,7 +6,7 @@
   <p>
     <a href="https://github.com/ryandaaa/jelajah/actions/workflows/build-desktop.yml"><img src="https://github.com/ryandaaa/jelajah/actions/workflows/build-desktop.yml/badge.svg" alt="Desktop builds" /></a>
     <br />
-    <sub>Beta 27 · Electron 45.8.2 · Chromium</sub>
+    <sub>Beta 28 · Electron 45.8.2 · Chromium</sub>
   </p>
   <p>
     <a href="#download"><b>Download</b></a> ·
@@ -30,7 +30,7 @@
     </td>
     <td width="50%" valign="top">
       <h3>02 / Split any way</h3>
-      Dwindle-inspired recursive tiling with independent Chromium views. Drag a website tab toward a pane, then resize its ghost divider.
+      Dwindle-inspired recursive tiling with independent Chromium views. Drag a website tab from the regular or hover sidebar toward a pane, then resize its ghost divider.
     </td>
   </tr>
   <tr>
@@ -50,7 +50,7 @@
     </td>
     <td valign="top">
       <h3>06 / A little personality</h3>
-      Onest typography, local Lucide icons, light and dark canvas washes, a reactive new-tab dot grid, and copy that refuses to be too serious.
+      Onest typography, local Lucide icons, light and dark canvas washes, a typed new-tab welcome with blinking caret, a reactive dot grid, and copy that refuses to be too serious.
     </td>
   </tr>
 </table>

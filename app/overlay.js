@@ -2,8 +2,31 @@
 const omniboxFocus=JelajahOmniboxFocus.install(document);
 const root=document.getElementById('overlay-root');let mode='',width=0,initialSidebarScroll=null,completionHosts=[];
 const send=(kind,data={},value='',key='',rect=null)=>window.jelajahOverlay.send({kind,data,value,key,rect});
+let sidebarDrag=null,sidebarDragSuppressUntil=0;
+function dragPoint(e){return {x:e.clientX,y:e.clientY}}
+function finishSidebarDrag(e,cancel=false){
+ const d=sidebarDrag;if(!d||d.pointerId!==e.pointerId)return;sidebarDrag=null;
+ if(d.dragging){sidebarDragSuppressUntil=Date.now()+400;send(cancel?'hover-drag-cancel':'hover-drag-end',{tab:d.id},'','',dragPoint(e));e.preventDefault()}
+ else send(cancel?'hover-drag-cancel':'hover-drag-disarm',{tab:d.id},'','',dragPoint(e));
+}
+root.addEventListener('pointerdown',e=>{
+ if(mode!=='sidebar'||e.button!==0||e.target.closest('.hover-menu,.pinned-popover'))return;
+ const b=e.target.closest('[data-tab]');if(!b)return;
+ sidebarDrag={id:b.dataset.tab,pointerId:e.pointerId,x:e.clientX,y:e.clientY,dragging:false};
+ send('hover-drag-arm',{tab:b.dataset.tab},'','',dragPoint(e));
+ try{b.setPointerCapture(e.pointerId)}catch{}
+});
+document.addEventListener('pointermove',e=>{
+ const d=sidebarDrag;if(!d||d.pointerId!==e.pointerId)return;
+ if(!d.dragging&&Math.hypot(e.clientX-d.x,e.clientY-d.y)>7)d.dragging=true;
+ if(d.dragging){send('hover-drag-move',{tab:d.id},'','',dragPoint(e));e.preventDefault()}
+});
+document.addEventListener('pointerup',e=>finishSidebarDrag(e));
+document.addEventListener('pointercancel',e=>finishSidebarDrag(e,true));
+document.addEventListener('click',e=>{if(Date.now()<sidebarDragSuppressUntil&&e.target.closest('[data-tab]')){e.preventDefault();e.stopImmediatePropagation()}},true);
+
 window.jelajahOverlay.onRender(spec=>{
- const same=mode===spec.mode&&!spec.fresh;mode=spec.mode;completionHosts=spec.completionHosts||[];const z=Number(spec.uiScale)||1;document.documentElement.style.zoom=String(z);document.documentElement.style.setProperty('--interface-scale',String(z));width=spec.width;document.documentElement.dataset.theme=spec.theme;document.documentElement.dataset.wash=spec.wash||'lavender';
+ const same=mode===spec.mode&&!spec.fresh;mode=spec.mode;if(mode!=='sidebar'||!same)sidebarDrag=null;completionHosts=spec.completionHosts||[];const z=Number(spec.uiScale)||1;document.documentElement.style.zoom=String(z);document.documentElement.style.setProperty('--interface-scale',String(z));width=spec.width;document.documentElement.dataset.theme=spec.theme;document.documentElement.dataset.wash=spec.wash||'lavender';
  root.dataset.mode=mode;root.dataset.fresh=String(!!spec.fresh);root.style.setProperty('--overlay-width',(spec.width/z)+'px');root.style.height=(spec.height/z)+'px';root.style.setProperty('--canvas-width',((spec.canvasWidth||spec.width)/z)+'px');root.style.setProperty('--canvas-height',((spec.canvasHeight||spec.height)/z)+'px');
  // Preserve an address or workspace input during a refresh from navigation.
  const focusedSite=document.activeElement?.dataset?.siteToggle;
@@ -119,5 +142,5 @@ root.addEventListener('keydown',e=>{if(!e.repeat&&['Control','Meta'].includes(e.
  if(e.key==='Escape'){e.preventDefault();send('escape');return}
  if(e.key==='ArrowDown'||e.key==='ArrowUp'){if(e.target.matches('.address input')){e.preventDefault();send('key',{},e.target.value,e.key)}}
 });
-document.documentElement.addEventListener('pointerleave',()=>{if(mode==='sidebar')send('leave');else if(mode==='toolbar')send('toolbar-leave')});
+document.documentElement.addEventListener('pointerleave',()=>{if(mode==='sidebar'){if(!sidebarDrag)send('leave')}else if(mode==='toolbar')send('toolbar-leave')});
 document.addEventListener('pointerdown',()=>send('enter'),{passive:true});

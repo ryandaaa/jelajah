@@ -1,0 +1,2 @@
+"use strict";
+window.paintSplitPreview=spec=>{document.documentElement.dataset.theme=spec.theme;document.documentElement.dataset.wash=spec.wash;document.documentElement.style.zoom=String(spec.scale);document.documentElement.style.setProperty('--interface-scale',String(spec.scale));document.getElementById('edge').textContent='Split '+spec.edge;const root=document.querySelector('.native-overlay-root');root.style.setProperty('--overlay-width',(spec.width/spec.scale)+'px');root.style.width=(spec.width/spec.scale)+'px';root.style.height=(spec.height/spec.scale)+'px'};

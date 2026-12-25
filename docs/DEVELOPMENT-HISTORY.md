@@ -364,3 +364,15 @@ right-click repositioning are preserved.
 - Shutdown tests use disposable local synthetic audio and the actual X11
   WM_DELETE_WINDOW message. No streaming credentials or music are fetched.
 - Bundled upstream font and icon licenses and filter attribution are retained.
+
+## Beta 28 — Hover Dwindle and typed welcome
+
+- Native hover sidebar now supports pointer-captured tab drag into the live
+  workspace. The helper uses a separate lightweight native preview surface
+  beneath the expanded sidebar so the sidebar retains drag capture.
+- Hover and expanded rails were tested with native X11 input at 110% and
+  125% UI scaling, including nested splits, screen pixels of the real
+  helper, moving existing tiles, and ordinary tab clicks.
+- New Tab types its locally selected welcome headline once per tab,
+  reserving final geometry, with an accessible heading and blinking caret.
+  Reduced motion displays the full headline with a still caret.

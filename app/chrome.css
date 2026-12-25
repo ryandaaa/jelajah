@@ -681,3 +681,12 @@ html.native-overlay-document{background:transparent!important}
 /* Navigation belongs to the sidebar top row, next to the stable collapse control. */
 .sidebar-top .sidebar-navigation{margin-left:auto;display:flex;align-items:center;gap:3px}
 .chrome-collapsed>.sidebar .sidebar-top .sidebar-navigation{display:none}
+
+/* Type the local New Tab welcome once, while preserving its final line geometry. */
+.search-card .welcome-title{display:grid;text-wrap:wrap}
+.welcome-reserve,.welcome-live{grid-area:1/1;min-width:0;text-align:left;align-self:start;overflow-wrap:break-word}
+.welcome-reserve{visibility:hidden;pointer-events:none;user-select:none}
+.welcome-caret,.welcome-caret-space{font-weight:400;display:inline-block;margin-left:.06em;vertical-align:baseline}
+.welcome-caret{animation:welcome-blink 1.1s steps(1,end) infinite}
+@keyframes welcome-blink{0%,55%{opacity:1}56%,100%{opacity:0}}
+@media(prefers-reduced-motion:reduce){.welcome-caret{animation:none;opacity:1}}
