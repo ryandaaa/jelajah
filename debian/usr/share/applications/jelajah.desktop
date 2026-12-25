@@ -1,0 +1,12 @@
+[Desktop Entry]
+Name=Jelajah
+Comment=Desktop browser with workspaces
+Exec=jelajah %U
+Icon=jelajah
+Terminal=false
+Type=Application
+Categories=Network;WebBrowser;
+StartupNotify=true
+
+MimeType=text/html;x-scheme-handler/http;x-scheme-handler/https;application/xhtml+xml;
+StartupWMClass=jelajah

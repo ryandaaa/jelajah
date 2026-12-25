@@ -1,0 +1,13 @@
+{
+  "name": "jelajah",
+  "version": "0.1.0-beta27",
+  "productName": "Jelajah",
+  "main": "main.cjs",
+  "license": "UNLICENSED",
+  "private": true,
+  "description": "Jelajah desktop browser beta",
+  "dependencies": {
+    "@ghostery/adblocker": "2.20.3",
+    "yauzl": "3.2.0"
+  }
+}

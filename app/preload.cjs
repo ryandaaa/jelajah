@@ -1,0 +1,17 @@
+'use strict';
+const {contextBridge,ipcRenderer}=require('electron');
+const invoke=(name,...args)=>ipcRenderer.invoke('jelajah:'+name,...args);
+contextBridge.exposeInMainWorld('nativeJelajah',{
+ show:(id,url,dir=0,muted=false,pinned=false)=>invoke('show',id,url,dir,muted,pinned),showTiles:spec=>invoke('show-tiles',spec),splitPreview:rect=>invoke('split-preview',rect),focusPane:id=>invoke('focus-pane',id), bounds:(rect)=>invoke('bounds',rect), close:(id)=>invoke('close',id), reload:(id)=>invoke('reload',id),
+ zoom:(id,factor)=>invoke('zoom',id,factor), overlay:spec=>invoke('overlay',spec), hideOverlay:(animate=false)=>invoke('overlay-hide',animate), checkOverlayFocus:()=>invoke('overlay-focus-check'), installStore:value=>invoke('install-store',value),
+ info:()=>invoke('info'),extensions:()=>invoke('extensions'), installExtension:()=>invoke('install-extension'), toggleExtension:(id)=>invoke('toggle-extension',id), removeExtension:(id)=>invoke('remove-extension',id), popup:(id)=>invoke('popup',id),
+ blocker:()=>invoke('blocker'), toggleBlocker:()=>invoke('toggle-blocker'),toggleAggressive:()=>invoke('toggle-aggressive'),toggleSpotify:()=>invoke('toggle-spotify'), toggleWhatsApp:()=>invoke('toggle-whatsapp'),spotifyStatus:()=>invoke('spotify-status'), toggleSite:(url)=>invoke('toggle-site',url), copy:(text)=>invoke('copy',text),
+ sessionRead:()=>ipcRenderer.sendSync('jelajah:session-read'),sessionWrite:value=>ipcRenderer.send('jelajah:session-write',value),workspaceExport:value=>invoke('workspace-export',value),workspaceImport:()=>invoke('workspace-import'),filterUpdate:()=>invoke('filter-update'),
+ memoryInfo:()=>invoke('memory-info'),memoryEnable:v=>invoke('memory-enable',v),memoryIdle:v=>invoke('memory-idle',v),memorySweep:()=>invoke('memory-sweep'),tabPin:(id,pinned)=>invoke('tab-pin',id,pinned),
+ readClipboard:()=>invoke('clipboard-read-text'),siteInfo:id=>invoke('site-info',id),siteChange:(id,origin,key,value)=>invoke('site-change',id,origin,key,value),
+ downloads:()=>invoke('downloads'),downloadAction:(id,action)=>invoke('download-action',id,action),downloadAsk:v=>invoke('download-ask',v),downloadFolder:()=>invoke('download-folder'),find:(id,text,token,forward,repeat)=>invoke('find',id,text,token,forward,repeat),findStop:id=>invoke('find-stop',id),tabMute:(id,value)=>invoke('tab-mute',id,value),
+ passwordStatus:(startup=false)=>invoke('password-status',startup),passwordEnable:v=>invoke('password-enable',v),passwordImport:()=>invoke('password-import'),passwordSave:row=>invoke('password-save',row),passwordEdit:(id,name,pass)=>invoke('password-edit',id,name,pass),passwordRemove:id=>invoke('password-remove',id),passwordFill:()=>invoke('password-fill'),
+ nativeTheme:value=>invoke('native-theme',value),restartTheme:value=>invoke('native-theme-restart',value),mediaAction:(id,action)=>invoke('media-action',id,action),focusPage:()=>invoke('focus-page'),
+ focusChrome:()=>invoke('focus-chrome'),
+ onEvent:(callback)=>{ipcRenderer.on('jelajah:event',(_,data)=>callback(data))}
+});

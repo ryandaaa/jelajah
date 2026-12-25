@@ -1,0 +1,22 @@
+Electron distribution: https://github.com/electron/electron
+Electron and bundled Chromium licenses in /opt/jelajah/LICENSE and LICENSES.chromium.html.
+Ghostery adblocker and npm dependencies: licenses in resources/app/node_modules.
+EasyList and EasyPrivacy snapshots (2026-12-25, version 202612250900):
+https://easylist.to/easylist/easylist.txt
+https://easylist.to/easylist/easyprivacy.txt
+Upstream: https://github.com/easylist/easylist
+Original list headers retained; see https://easylist.to/pages/licence.html
+Onest font: SIL Open Font License 1.1, https://github.com/simpals/onest
+
+ZIP extraction: yauzl 3.2.0 and dependencies, licenses in node_modules.
+CRX3 signature format and production publisher key fingerprint referenced from:
+https://chromium.googlesource.com/chromium/src/+/refs/heads/main/components/crx_file/crx3.proto
+https://chromium.googlesource.com/chromium/src/+/refs/heads/main/components/crx_file/crx_verifier.cc
+
+EasyList and EasyPrivacy are unchanged snapshots by The EasyList authors
+(https://easylist.to/), redistributed under CC BY-SA 3.0 Unported:
+https://creativecommons.org/licenses/by-sa/3.0/
+Lucide Static 1.96.0: https://lucide.dev/license
+The selected glyphs retain upstream ISC/MIT license; see
+/opt/jelajah/resources/app/LUCIDE-LICENSE.txt.
+The Onest font license is in /opt/jelajah/resources/app/ONEST-OFL.txt.

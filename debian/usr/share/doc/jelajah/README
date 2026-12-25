@@ -1,0 +1,51 @@
+# Jelajah beta 5
+
+Private editable release source; production source, filter snapshots and npm
+lockfile from this beta. No node_modules, vendor binaries, profiles, or credentials.
+
+Build on Debian 13 amd64: install Node/npm, curl, unzip and dpkg-dev, then
+run ./build-deb.sh. The script downloads the pinned official Electron archive,
+verifies SHA-256, installs locked npm dependencies without lifecycle scripts,
+and creates a Debian package. The script is syntax-checked; rebuilding may
+change timestamps and package hash. Native tests use a controlled local HTTP
+server; native_test.py expects an extracted .deb in stage and an existing Xvfb
+Display (requires Playwright Python package and ImageMagick import).
+
+Beta 2 preserves Beta 1 browser data and adds UI animations, hovering overlay,
+favicons, local autocomplete, per-tab zoom, non-destructive built-in tab
+navigation, signed CRX3 import. Extension API coverage remains limited.
+Direct Chrome Web Store import fetches only an official Google endpoint,
+checks developer and production publisher proofs and exact extension ID,
+safely extracts a bounded archive, then asks for permission. Does not emulate
+unsupported Chrome DNR APIs. No automatic extension updates. No user
+credentials or accounts required for the import path. Real system/network
+behavior still requires testing on the user's Debian PC.
+
+Experimental browser, not security reviewed or a sensitive daily driver.
+
+Beta 3: official Store redirects use Node Fetch so the 30x Location is
+available for explicit validation. Electron runtime downloaded and verified
+uBlock Origin Lite from the real official CDN; test-only consent was simulated,
+not production. Unsupported DNR APIs remain unsupported. Collapsed rail and
+hover panel use exactly matching tab and footer centers, autocomplete retains
+the original popup while typing and dismisses on native page focus, and the
+loading track follows real loading events. The title bar shows a playful phrase
+only for longer loads, with no artificial delay. Native QA uses X11/XTest for
+outside clicks (libX11 and libXtst) and a controlled delayed HTTP response.
+
+Beta 4: all browser-owned UI, accessible control names, menus, built-in
+pages, installer dialogs, errors, and loading messages are English. The
+Jelajah name and profile stay unchanged; legacy built-in labels and default
+Work space migrate without deleting history, bookmarks, tabs, or settings.
+External website and extension languages are independently controlled by
+their providers.
+
+Beta 5: neutral Bento cards and responsive Masonry grids for browser-owned
+pages. Canvas washes use color stops and hues from Ryanda's gotion-native
+internal/app/wash.go (bd24d2727d7d17ac3872b37aa41289237b1ab7c5). Six colored
+options plus Plain persist in local browser state and support light and dark
+mode; external pages are isolated and unaffected. New installs have empty
+history and bookmarks, no fictional sample data; existing records are not
+deleted. External website card touches the top and bottom of the window,
+with only a reserved 2px native-loading track. All previous Beta 4 fixes
+remain, including signed Store packages and the DNR limitation.

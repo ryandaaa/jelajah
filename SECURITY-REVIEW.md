@@ -1,0 +1,52 @@
+# Beta 25 security & privacy review
+
+This is a limited implementation review and regression test, not a security
+audit, certification, or guarantee of Chromium/Chrome security parity.
+
+- Runtime pinned to official Electron 45.8.2 (Chromium 156.0.8078.159).
+  The source build verifies the published archive hash. This was the current
+  stable version at the time of this build (25 December 2026); keep it patched.
+  See https://releases.electronjs.org/?channel=stable and
+  https://www.electronjs.org/docs/latest/tutorial/security.
+- Website WebContents are sandboxed with context isolation, no Node integration,
+  no webview tag, web security enabled, and insecure content disabled. Browser
+  chrome IPC checks the sender and exact main-frame file URL. The dedicated
+  overlay accepts a bounded interface payload. Remote website inputs are not
+  trusted application instructions.
+- Site permissions are separately persisted for exact HTTPS origins; unknown
+  permissions and cross-origin web frames are denied. Camera and microphone
+  decisions are separate. The user chooses allow, block or not now. Device
+  access, notification delivery and real desktop prompts remain hardware/OS
+  compatibility tests. Reset is not revocation of an already-open capture stream;
+  reload that site to end its current session.
+- The experimental local vault uses AES-256-GCM and Electron safeStorage to wrap
+  its key; on Linux it requires a supported secret-service/keyring and refuses
+  basic_text. Controlled tests verify authenticated encryption, failure-closed
+  behavior, exact-origin isolated fill, ambiguous-form rejection and no automatic
+  submission. Actual GNOME Keyring unlock/save/relaunch was unavailable in the
+  build environment. Test with disposable credentials before importing any
+  real passwords. Never share the exported CSV or vault file.
+- Workspace backups are local JSON, limited to workspace names, current tab
+  URLs, titles, pin/zoom/mute state and split structure. They omit passwords,
+  cookies, extensions, history and sessions. URLs can contain personal query
+  parameters or tokens; inspect before sharing. Crash backups additionally
+  contain browser session state and browsing history under the local profile;
+  these are not encrypted. They are not cloud backup or sync.
+- Filter refresh is user initiated, downloads only the two fixed official
+  EasyList/EasyPrivacy HTTPS endpoints without cookies, validates length and
+  syntax, parses the replacement and caches a checksum. Failures keep the old
+  filter engine. The local checksum detects corruption; HTTPS is the origin
+  authentication, not a separately signed filter distribution. See
+  https://easylist.to/pages/about.html.
+- Memory saver defaults OFF. Visible, active, pinned, audio/media, downloading,
+  loading, and detected unsaved forms are excluded. The top-level DOM probe
+  conservatively skips embedded media and editable/complex pages but cannot
+  detect every type of SPA state; use with care.
+- Extensions are partial Electron compatibility, not full Chrome extension
+  compatibility; declarativeNetRequest, Widevine and automatic extension updates
+  are not supported. User-initiated desktop notification and MPRIS integration
+  are best-effort. There is no auto-updater, telemetry, cloud account or sync.
+- Desktop URL association is registered but Jelajah does not set itself as
+  default. Single-instance lock is used in normal launches. The isolated
+  test-only switch requires an explicit remote-debugging port; do not launch
+  that way for regular browsing.

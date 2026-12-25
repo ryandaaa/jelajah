@@ -1,0 +1,9 @@
+.build/
+node_modules/
+*.deb
+
+__pycache__/
+*.log
+*.png
+release-check/
+stage/
