@@ -61,3 +61,13 @@ metadata; abrupt crashes may leave process metadata, not a recoverable
 Jelajah private browsing session. Cookie clearing uses Electron's documented
 registrable-domain scope, with explicit confirmation. This is an implementation
 review, not an independent security audit.
+
+## Beta 32 follow-up: local file viewer
+
+Only user-dropped files on trusted browser chrome are accepted. An ephemeral
+random origin serves the exact selected HTML/PDF/image from an isolated
+in-memory session; normal website cookies and permissions are unavailable,
+other file paths cannot be requested, and HTTP(S)/file network requests are
+blocked in that viewer. File entries are sanitized out of saved session data.
+This is not a general arbitrary-file browser. Native DevTools are only opened
+on explicit user commands; production does not enable a remote debug port.

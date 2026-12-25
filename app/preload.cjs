@@ -1,7 +1,8 @@
 'use strict';
-const {contextBridge,ipcRenderer}=require('electron');
+const {contextBridge,ipcRenderer,webUtils}=require('electron');
 const invoke=(name,...args)=>ipcRenderer.invoke('jelajah:'+name,...args);
 contextBridge.exposeInMainWorld('nativeJelajah',{
+ showLocal:(id,token)=>invoke('show-local',id,token),fullscreen:()=>invoke('fullscreen'),fullscreenInfo:()=>invoke('fullscreen-info'),devTools:id=>invoke('devtools',id),devToolsInfo:id=>invoke('devtools-info',id),mediaSeek:(id,position)=>invoke('media-seek',id,position),
  show:(id,url,dir=0,muted=false,pinned=false)=>invoke('show',id,url,dir,muted,pinned),showTiles:spec=>invoke('show-tiles',spec),splitPreview:rect=>invoke('split-preview',rect),focusPane:id=>invoke('focus-pane',id), bounds:(rect)=>invoke('bounds',rect), close:(id)=>invoke('close',id),bulkClose:(ids,mode)=>invoke('bulk-close',ids,mode),reader:id=>invoke('reader',id),externalBrowser:url=>invoke('external-browser',url),savePDF:id=>invoke('save-pdf',id),capturePane:id=>invoke('capture-pane',id),printPage:id=>invoke('print-page',id),pictureInPicture:id=>invoke('pip',id), reload:(id)=>invoke('reload',id),
  zoom:(id,factor)=>invoke('zoom',id,factor), overlay:spec=>invoke('overlay',spec), hideOverlay:(animate=false)=>invoke('overlay-hide',animate), checkOverlayFocus:()=>invoke('overlay-focus-check'), installStore:value=>invoke('install-store',value),
  info:()=>invoke('info'),extensions:()=>invoke('extensions'), installExtension:()=>invoke('install-extension'), toggleExtension:(id)=>invoke('toggle-extension',id), removeExtension:(id)=>invoke('remove-extension',id), popup:(id)=>invoke('popup',id),
@@ -15,3 +16,9 @@ contextBridge.exposeInMainWorld('nativeJelajah',{
  focusChrome:()=>invoke('focus-chrome'),
  onEvent:(callback)=>{ipcRenderer.on('jelajah:event',(_,data)=>callback(data))}
 });
+
+// Only trusted OS file drops on browser chrome (sidebar, toolbar, New Tab).
+// Website upload zones inside independent WebContentsViews are never hijacked.
+function supportedDrop(e){return e.isTrusted&&[...(e.dataTransfer?.items||[])].some(x=>x.kind==='file')}
+window.addEventListener('dragover',e=>{if(supportedDrop(e)){e.preventDefault();e.dataTransfer.dropEffect='copy'}},true);
+window.addEventListener('drop',e=>{if(!e.isTrusted||!e.dataTransfer?.files?.length)return;e.preventDefault();const paths=[...e.dataTransfer.files].slice(0,10).map(f=>{try{return webUtils.getPathForFile(f)}catch{return ''}}).filter(Boolean);if(paths.length)ipcRenderer.send('jelajah:file-drop',paths)},true);

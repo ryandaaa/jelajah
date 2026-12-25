@@ -111,6 +111,8 @@ root.addEventListener('click',e=>{
  if(button.getAttribute('type')==='submit'||(button.closest('form')&&!button.dataset.action&&!button.dataset.suggestion))return;
  e.preventDefault();let r=button.getBoundingClientRect();send('click',{...button.dataset,...(button.dataset.tab?{tabModifier:e.shiftKey?'range':e.ctrlKey||e.metaKey?'toggle':''}:{})},'', '',{x:r.x,y:r.y,width:r.width,height:r.height});
 });
+root.addEventListener('pointerdown',e=>{if(e.target.matches('[data-media-seek]'))send('media-seek-start',{mediaId:e.target.dataset.mediaSeek})},true);
+root.addEventListener('change',e=>{if(e.target.matches('[data-media-seek]'))send('media-seek',{mediaId:e.target.dataset.mediaSeek},e.target.value)});
 root.addEventListener('scroll',e=>{if(mode==='sidebar'&&e.target.matches('.tabs-scroll')){
  // Initial browser layout may round the offset by one DIP. Only genuine
  // scroll gestures synchronize it back to the collapsed rail.
@@ -125,7 +127,7 @@ root.addEventListener('input',e=>{if(mode==='find'&&e.target.id==='find-query'){
 root.addEventListener('focusin',e=>{if(mode==='toolbar'&&e.target.id==='auto-address')send('toolbar-focus')});
 root.addEventListener('focusout',e=>{if(mode==='toolbar'&&e.target.id==='auto-address')send('toolbar-blur')});
 root.addEventListener('keyup',e=>{if(e.key==='Control'||e.key==='Meta')send('mru-end')});
-root.addEventListener('keydown',e=>{if(!e.repeat&&['Control','Meta'].includes(e.key))send('mru-end');if(e.altKey&&!e.ctrlKey&&!e.metaKey&&['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();send('click',{action:e.key==='ArrowLeft'?'back':'forward'});return}
+root.addEventListener('keydown',e=>{if(e.key==='F11'){e.preventDefault();send('click',{action:e.shiftKey&&(e.ctrlKey||e.metaKey)?'zen':'fullscreen'});return}if((e.ctrlKey||e.metaKey)&&e.shiftKey&&e.key.toLowerCase()==='i'){e.preventDefault();send('click',{action:'devtools'});return}if(!e.repeat&&['Control','Meta'].includes(e.key))send('mru-end');if(e.altKey&&!e.ctrlKey&&!e.metaKey&&['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();send('click',{action:e.key==='ArrowLeft'?'back':'forward'});return}
  const choice=siteChoiceOpen();
  if(choice&&e.key==='Escape'){e.preventDefault();closeSiteChoice(true);return}
  if(choice&&e.key==='Tab'){closeSiteChoice(true);return}

@@ -6,7 +6,7 @@
   <p>
     <a href="https://github.com/ryandaaa/jelajah/actions/workflows/build-desktop.yml"><img src="https://github.com/ryandaaa/jelajah/actions/workflows/build-desktop.yml/badge.svg" alt="Desktop builds" /></a>
     <br />
-    <sub>Beta 31 · Electron 45.8.2 · Chromium</sub>
+    <sub>Beta 32 · Electron 45.8.2 · Chromium</sub>
   </p>
   <p>
     <a href="#download"><b>Download</b></a> ·
@@ -26,7 +26,7 @@
   <tr>
     <td width="50%" valign="top">
       <h3>01 / Make room</h3>
-      An unobtrusive vertical tab rail, local workspaces, pinned tabs, a command palette, and a sidebar that expands when needed. Reorder, rename, multi-select and safely close or merge duplicate tabs.
+      An unobtrusive vertical tab rail, local workspaces, pinned tabs, a command palette, and a sidebar that expands when needed. Reorder, rename, multi-select and safely close or merge duplicate tabs. Zen mode removes the browser chrome; F11 enables fullscreen.
     </td>
     <td width="50%" valign="top">
       <h3>02 / Split any way</h3>
@@ -46,11 +46,11 @@
   <tr>
     <td valign="top">
       <h3>05 / Familiar essentials</h3>
-      Find in page, downloads, tab mute, MRU switching, zoom, local session recovery, keyboard shortcuts and workspace backups. Custom search engines, clean URL copying, reader mode, local PDF and pane capture, optional picture-in-picture, and date-filtered history.
+      Find in page, downloads, tab mute, MRU switching, zoom, local session recovery, keyboard shortcuts and workspace backups. Custom search engines, clean URL copying, reader mode, local PDF and pane capture, optional picture-in-picture, date-filtered history, locally dropped HTML/PDF/images, and developer tools.
     </td>
     <td valign="top">
       <h3>06 / A little personality</h3>
-      Onest typography, local Lucide icons, light and dark canvas washes, a typed new-tab welcome with blinking caret, a reactive dot grid, and copy that refuses to be too serious.
+      Onest typography, local Lucide icons, light and dark canvas washes, a typed new-tab welcome with blinking caret, a reactive dot grid, and copy that refuses to be too serious. Media artwork, seekable playback progress and an optional download sound.
     </td>
   </tr>
 </table>
@@ -63,6 +63,10 @@
   <tr>
     <td><img src="docs/images/history.png" alt="History with sample visits and a site filter" width="100%" /><br /><sub>History · local site filtering</sub></td>
     <td><img src="docs/images/navigation.png" alt="Real Chromium web content with back and forward controls on the sidebar" width="100%" /><br /><sub>Native web view · sidebar navigation</sub></td>
+  </tr>
+  <tr>
+    <td><img src="docs/images/private.png" alt="Separate private browsing window, with a plain title and local privacy explanation" width="100%" /><br /><sub>Private browsing · isolated session</sub></td>
+    <td><img src="docs/images/tasks.png" alt="Task manager with website and local file icons, approximate renderer memory and mini-player" width="100%" /><br /><sub>Task manager · local renderer controls</sub></td>
   </tr>
 </table>
 

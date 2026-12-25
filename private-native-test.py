@@ -34,7 +34,7 @@ try:
   assert n.evaluate('!privateMode && state.history.length>0')
   # The real launcher starts a separate process and memory partition.
   n.evaluate('newPrivateWindow()');wait(lambda:alive(9375),20)
-  b=pw.chromium.connect_over_cdp('http://127.0.0.1:9375');s=wait(lambda:shell(b));s.wait_for_selector('.private-home');s.on('pageerror',lambda e:print('private error',str(e),flush=True));s.wait_for_timeout(800)
+  b=pw.chromium.connect_over_cdp('http://127.0.0.1:9375');s=wait(lambda:shell(b));s.wait_for_selector('.private-home');assert s.locator('.private-home-card > svg').count()==0;s.on('pageerror',lambda e:print('private error',str(e),flush=True));s.wait_for_timeout(800)
   assert s.evaluate("privateMode && state.space==='Private' && state.history.length===0")
   subprocess.run(['import','-window','root',str(root/'Jelajah-Beta31-Private-Window.png')],check=True)
   s.locator('#main-address').fill(url);s.locator('#main-address').press('Enter');s.wait_for_timeout(600);print('private navigation',s.evaluate('[privateMode,current().url,document.title]'),[p.url for c in b.contexts for p in c.pages],flush=True);q=wait(lambda:webpage(b))
