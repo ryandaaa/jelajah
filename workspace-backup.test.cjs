@@ -42,3 +42,17 @@ test('large valid URL backup fits the shared file bound, exceeding it never expo
  const s=source(300,1);for(let i=0;i<300;i++)s.tabs[i].entries[0].url='https://example.test/'+i+'?query='+'a'.repeat(11900);
  const data=session.exportWorkspaces(s);assert(Buffer.byteLength(JSON.stringify(data))>2*1024*1024);assert(Buffer.byteLength(JSON.stringify(data))<policy.MAX_BYTES);assert.equal(session.importWorkspaces(data).total,300);
 });
+
+test('failed immediate store commit is not silently applied on later clean exit',()=>{
+ const fs=require('node:fs'),os=require('node:os'),path=require('node:path');
+ const dir=fs.mkdtempSync(path.join(os.tmpdir(),'jelajah-import-failure-'));
+ try{
+  const original=source(2,2),incoming=source(101,1),store=session.createSessionStore(dir);
+  assert(store.write(JSON.stringify(original),true));
+  const prev=path.join(dir,'session-backup.previous.json');
+  fs.rmSync(prev);fs.mkdirSync(prev); // deterministic rename failure, no real user data
+  assert.equal(store.write(JSON.stringify(incoming),true),false);
+  fs.rmSync(prev,{recursive:true});store.clean();
+  assert.equal(JSON.parse(fs.readFileSync(path.join(dir,'session-backup.json'),'utf8')).tabs.length,2);
+ }finally{fs.rmSync(dir,{recursive:true,force:true})}
+});

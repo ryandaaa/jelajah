@@ -57,8 +57,16 @@ function createSessionStore(dir){
   if(typeof value!=='string'||Buffer.byteLength(value)>LIMIT)return false;
   let parsed;try{parsed=sanitizeState(JSON.parse(value))}catch{return false}
   if(!parsed)return false;
+  const before=latest;
   latest=parsed;dirty=true;
-  if(immediate)return flush(true);
+  if(immediate){
+   if(flush(true))return true;
+   // A failed explicit import/deletion must not later be silently committed by
+   // the clean-exit flush after the renderer has reported a failed operation.
+   latest=before;dirty=!!before;
+   if(dirty&&!timer){timer=setTimeout(()=>flush(),1000);timer.unref()}
+   return false
+  }
   if(!timer){timer=setTimeout(()=>flush(),1000);timer.unref()}return true
  }
  return {initial:()=>({state:initial,unclean:wasUnclean,authoritative}),write,flush,clean(){if(flush())try{mark(true)}catch{}}}
