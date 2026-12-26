@@ -412,3 +412,9 @@ right-click repositioning are preserved.
 - Optional, off-by-default local download completion sound. A short generated non-musical waveform plays in trusted browser chrome on successful completion, with no new dependency or network request.
 - Private New Tab removes the unnecessary standalone shield icon. Task manager uses real website favicons when available, otherwise a neutral fallback.
 - Linux local-fixture QA exercised Zen and fullscreen, DevTools, native drag/drop and rendered PDF pixels, actual artwork and seek, and a real completed download triggering the optional audio. Physical audio output, OS window behavior and live-site cross-origin artwork still depend on the user's platform/site.
+
+## Beta 33 — Wayland window controls
+
+- Linux Wayland uses Electron Window Controls Overlay with a 32-DIP title strip. Live light/dark changes update the controls. If the overlay is unavailable, trusted chrome supplies a Close window action. Explicit X11 and other OSes retain native frames. Fullscreen hides the strip; overlays and WebContentsViews respect its boundary.
+- Native X11 forced-client-frame regression verified actual close button, light/dark, 100/110/125/150% UI scaling, command overlay, fullscreen, and ordinary X11 geometry. A real Fedora Wayland compositor remains unverified until owner testing.
+- DEB, RPM and AppImage continue using the identical verified Linux payload.

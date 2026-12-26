@@ -1,0 +1,13 @@
+/* Native Window Controls Overlay on Wayland; the non-client desktop frame
+   remains intact wherever this fallback is not selected. */
+#window-titlebar[hidden]{display:none!important}
+#window-titlebar{--frame-height:calc(32px / var(--interface-scale,1));height:var(--frame-height);position:relative;overflow:hidden;background:#f2f3f4;color:#303036;-webkit-app-region:drag;app-region:drag;user-select:none}
+html[data-theme=dark] #window-titlebar{background:#1c1c1e;color:#ededee}
+#window-titlebar .window-caption{position:absolute;inset-block:0;left:calc(env(titlebar-area-x,0px) / var(--interface-scale,1));width:calc(env(titlebar-area-width,100vw) / var(--interface-scale,1));display:flex;align-items:center;justify-content:center;padding-inline:12px;min-width:0;font-size:12px;font-weight:600}
+#window-titlebar .window-caption span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#window-titlebar[data-fallback=true] .window-caption{left:0;width:100%;padding-inline:42px}
+#window-titlebar .fallback-close{position:absolute;right:4px;top:50%;transform:translateY(-50%);display:grid;place-items:center;width:28px;height:26px;border-radius:6px;-webkit-app-region:no-drag;app-region:no-drag}
+#window-titlebar .fallback-close[hidden]{display:none!important}
+#window-titlebar .fallback-close:hover{background:var(--hover)}
+#window-titlebar .fallback-close svg{width:15px;height:15px}
+html.client-frame .shell{height:calc((100dvh - 32px) / var(--interface-scale,1));max-height:calc((100dvh - 32px) / var(--interface-scale,1))}

@@ -6,7 +6,7 @@
   <p>
     <a href="https://github.com/ryandaaa/jelajah/actions/workflows/build-desktop.yml"><img src="https://github.com/ryandaaa/jelajah/actions/workflows/build-desktop.yml/badge.svg" alt="Desktop builds" /></a>
     <br />
-    <sub>Beta 32 · Electron 45.8.2 · Chromium</sub>
+    <sub>Beta 33 · Electron 45.8.2 · Chromium</sub>
   </p>
   <p>
     <a href="#download"><b>Download</b></a> ·
@@ -104,6 +104,8 @@ python scripts/build-platform.py --target darwin-x64
 python scripts/build-platform.py --check-only</code></pre>
   <p>Run each target on its corresponding native host. For only the Debian package: <code>./build-deb.sh</code>.</p>
 </details>
+
+<p>On Linux Wayland, Jelajah uses Electron Window Controls Overlay and keeps a dedicated draggable title strip; X11 and other operating systems retain their window frames. If a compositor does not expose the controls, Jelajah shows a local Close window button. To override detection, launch with <code>--jelajah-window-frame=native</code> or <code>--jelajah-window-frame=client</code>.</p>
 
 <h2>Keyboard essentials</h2>
 

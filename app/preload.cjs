@@ -2,6 +2,7 @@
 const {contextBridge,ipcRenderer,webUtils}=require('electron');
 const invoke=(name,...args)=>ipcRenderer.invoke('jelajah:'+name,...args);
 contextBridge.exposeInMainWorld('nativeJelajah',{
+ clientFrame:()=>ipcRenderer.sendSync('jelajah:client-frame'),closeWindow:()=>invoke('close-window'),
  showLocal:(id,token)=>invoke('show-local',id,token),fullscreen:()=>invoke('fullscreen'),fullscreenInfo:()=>invoke('fullscreen-info'),devTools:id=>invoke('devtools',id),devToolsInfo:id=>invoke('devtools-info',id),mediaSeek:(id,position)=>invoke('media-seek',id,position),
  show:(id,url,dir=0,muted=false,pinned=false)=>invoke('show',id,url,dir,muted,pinned),showTiles:spec=>invoke('show-tiles',spec),splitPreview:rect=>invoke('split-preview',rect),focusPane:id=>invoke('focus-pane',id), bounds:(rect)=>invoke('bounds',rect), close:(id)=>invoke('close',id),bulkClose:(ids,mode)=>invoke('bulk-close',ids,mode),reader:id=>invoke('reader',id),externalBrowser:url=>invoke('external-browser',url),savePDF:id=>invoke('save-pdf',id),capturePane:id=>invoke('capture-pane',id),printPage:id=>invoke('print-page',id),pictureInPicture:id=>invoke('pip',id), reload:(id)=>invoke('reload',id),
  zoom:(id,factor)=>invoke('zoom',id,factor), overlay:spec=>invoke('overlay',spec), hideOverlay:(animate=false)=>invoke('overlay-hide',animate), checkOverlayFocus:()=>invoke('overlay-focus-check'), installStore:value=>invoke('install-store',value),
