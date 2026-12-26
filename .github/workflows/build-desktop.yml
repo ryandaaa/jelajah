@@ -39,6 +39,11 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - name: Install Linux packaging tools
+        if: matrix.target == 'linux-x64'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y rpm rpm2cpio cpio desktop-file-utils
       - name: Build and verify bundle
         run: python scripts/build-platform.py --target ${{ matrix.target }}
       - name: Upload package and checksum
@@ -47,6 +52,8 @@ jobs:
           name: jelajah-${{ matrix.target }}
           path: |
             dist/*.deb
+            dist/*.rpm
+            dist/*.AppImage
             dist/*.zip
             dist/SHA256SUMS.txt
           if-no-files-found: error

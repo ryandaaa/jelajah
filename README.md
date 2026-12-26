@@ -76,16 +76,18 @@
 <table>
   <thead><tr><th>Platform</th><th>Artifact</th><th>How to use</th></tr></thead>
   <tbody>
-    <tr><td>Linux x64</td><td>Debian package</td><td>Install with <code>sudo apt install ./jelajah_…_amd64.deb</code>.</td></tr>
+    <tr><td>Debian / Ubuntu x64</td><td>DEB</td><td>Install with <code>sudo apt install ./jelajah_…_amd64.deb</code>.</td></tr>
+    <tr><td>Fedora x64</td><td>RPM (unsigned)</td><td>Install with <code>sudo dnf install ./jelajah-…x86_64.rpm</code>.</td></tr>
+    <tr><td>Linux x64</td><td>AppImage</td><td>Run <code>chmod +x Jelajah-…x86_64.AppImage</code>, then execute it. Requires compatible system libraries and unprivileged user namespaces; sandboxing remains enabled.</td></tr>
     <tr><td>Windows x64</td><td>Portable ZIP</td><td>Extract the folder; launch <code>Jelajah.exe</code>. No code-signing certificate.</td></tr>
     <tr><td>macOS Apple Silicon / Intel</td><td>App ZIP</td><td>Extract <code>Jelajah.app</code>. Ad-hoc signed, not Developer ID signed or notarized.</td></tr>
   </tbody>
 </table>
-<p><sub>Every artifact contains a SHA-256 checksum. Linux is the primary tested desktop; Windows and macOS bundles are experimental until tested interactively on physical machines.</sub></p>
+<p><sub>Every artifact contains a SHA-256 checksum. Debian is the primary tested desktop. RPM, AppImage, Windows and macOS packages remain experimental until tested interactively on their target systems.</sub></p>
 
 <h2 id="build-from-source">Build from source</h2>
 
-<p>Requires Node.js 24, Python 3.12, npm, and the matching native OS runner. Linux additionally needs <code>curl</code>, <code>unzip</code>, and <code>dpkg-deb</code>.</p>
+<p>Requires Node.js 24, Python 3.12, npm, and the matching native OS runner. Linux additionally needs <code>curl</code>, <code>unzip</code>, <code>dpkg-deb</code>, <code>rpm</code> (including rpmbuild), <code>rpm2cpio</code>, <code>cpio</code>, and <code>desktop-file-utils</code>.</p>
 
 <pre><code>git clone https://github.com/ryandaaa/jelajah.git
 cd jelajah

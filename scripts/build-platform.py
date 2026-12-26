@@ -14,6 +14,7 @@ import tempfile
 import time
 import urllib.request
 import zipfile
+from build_linux_extras import build_extras
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 CONFIG = json.loads((ROOT / "scripts/electron-runtimes.json").read_text())
@@ -113,7 +114,7 @@ def linux(out):
         smoke(native / "electron", native / "resources/app", "linux-x64")
     dest = out / package.name
     shutil.copy2(package, dest)
-    return dest
+    return [dest, *build_extras(dest, out, VERSION)]
 
 def windows(archive, out):
     with tempfile.TemporaryDirectory(prefix="jelajah-win-") as tmp:
@@ -178,14 +179,15 @@ def main():
     out.mkdir(exist_ok=True, parents=True)
     archive = runtime(args.target)
     if args.target == "linux-x64":
-        package = linux(out)
+        packages = linux(out)
     elif args.target == "win32-x64":
-        package = windows(archive, out)
+        packages = [windows(archive, out)]
     else:
-        package = mac(archive, out, args.target)
+        packages = [mac(archive, out, args.target)]
     checksums = out / "SHA256SUMS.txt"
-    checksums.write_text(f"{sha256(package)}  {package.name}\n", encoding="utf-8")
-    print(f"Artifact: {package.name} ({package.stat().st_size} bytes)", flush=True)
+    checksums.write_text("".join(f"{sha256(p)}  {p.name}\n" for p in packages), encoding="utf-8")
+    for package in packages:
+        print(f"Artifact: {package.name} ({package.stat().st_size} bytes)", flush=True)
 
 if __name__ == "__main__":
     main()
