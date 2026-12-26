@@ -8,8 +8,41 @@ const b64=b=>Buffer.from(b).toString('base64url');
 function decode(v,limit=16384){if(typeof v!=='string'||v.length>limit||!/^[-_A-Za-z0-9]*$/.test(v))throw Error('Invalid base64url');const b=Buffer.from(v,'base64url');if(b64(b)!==v)throw Error('Noncanonical base64url');return b}
 function validKey(v){try{const b=decode(v,90);return b.length===65&&b[0]===4&&crypto.ECDH.convertKey(b,'prime256v1',undefined,undefined,'uncompressed').equals(b)}catch{return false}}
 function makeKeys(){const ecdh=crypto.createECDH('prime256v1');ecdh.generateKeys();return {privateKey:b64(Buffer.concat([Buffer.alloc(32-ecdh.getPrivateKey().length),ecdh.getPrivateKey()])),p256dh:b64(ecdh.getPublicKey()),auth:b64(crypto.randomBytes(16))}}
+// Legacy single-record aesgcm, draft-ietf-webpush-encryption-04.
+// Only authenticated ciphertext is accepted. No guesswork or plaintext fallback.
+function parameter(header,name){
+ if(typeof header!=='string'||header.length>2048||header.includes(','))throw Error('Invalid encryption header');
+ const parts=header.split(';').map(v=>v.trim()),matches=parts.filter(v=>v.slice(0,v.indexOf('=')).toLowerCase()===name);
+ if(matches.length!==1)throw Error('Missing or ambiguous encryption parameter');
+ const value=matches[0].slice(matches[0].indexOf('=')+1);
+ return value.startsWith('"')&&value.endsWith('"')?value.slice(1,-1):value
+}
+function decryptLegacy(data,headers,keys){
+ const payload=decode(data,10000);if(payload.length<18||payload.length>8192)throw Error('Invalid legacy payload');
+ const enc=headers.encryption;
+ const ck=headers.crypto_key??headers['crypto-key'];
+ if(headers.crypto_key&&headers['crypto-key']&&headers.crypto_key!==headers['crypto-key'])throw Error('Ambiguous crypto key');
+ const salt=decode(parameter(enc,'salt'),24),senderEncoded=parameter(ck,'dh'),sender=decode(senderEncoded,90);
+ const pub=decode(keys.p256dh,90),auth=decode(keys.auth,24);
+ if(salt.length!==16||!validKey(senderEncoded)||!validKey(keys.p256dh)||auth.length!==16)throw Error('Invalid encryption key');
+ const rsParts=enc.split(';').map(v=>v.trim()).filter(v=>/^rs=/i.test(v));
+ const rs=rsParts.length?Number(parameter(enc,'rs')):4096;
+ if(!Number.isSafeInteger(rs)||rs<3||rs>65536||payload.length-16>=rs)throw Error('Unsupported legacy record size');
+ const receiver=crypto.createECDH('prime256v1');receiver.setPrivateKey(decode(keys.privateKey,48));if(!receiver.getPublicKey().equals(pub))throw Error('Mismatched subscription key');
+ const len=Buffer.from([0,65]),ctx=Buffer.concat([Buffer.from('P-256\0'),len,pub,len,sender]);
+ const hkdf=(ikm,s,info,n)=>Buffer.from(crypto.hkdfSync('sha256',ikm,s,info,n));
+ const ikm=hkdf(receiver.computeSecret(sender),auth,Buffer.from('Content-Encoding: auth\0'),32);
+ const key=hkdf(ikm,salt,Buffer.concat([Buffer.from('Content-Encoding: aesgcm\0'),ctx]),16);
+ const nonce=hkdf(ikm,salt,Buffer.concat([Buffer.from('Content-Encoding: nonce\0'),ctx]),12);
+ const dec=crypto.createDecipheriv('aes-128-gcm',key,nonce);dec.setAuthTag(payload.subarray(-16));
+ const plain=Buffer.concat([dec.update(payload.subarray(0,-16)),dec.final()]);
+ if(plain.length<2)throw Error('Invalid legacy plaintext');const padding=plain.readUInt16BE(0);
+ if(padding>plain.length-2||plain.subarray(2,2+padding).some(v=>v!==0))throw Error('Invalid legacy padding');
+ return new TextDecoder('utf-8',{fatal:true}).decode(plain.subarray(2+padding))
+}
 function decrypt(data,headers,keys){
  if(data==null||data==='')return '';
+ if(headers?.encoding==='aesgcm')return decryptLegacy(data,headers,keys);
  if(headers?.encoding!=='aes128gcm')throw Error('Unsupported content encoding');
  const payload=decode(data,10000);if(payload.length<103||payload.length>8192)throw Error('Invalid push length');
  const salt=payload.subarray(0,16),rs=payload.readUInt32BE(16),idlen=payload[20];

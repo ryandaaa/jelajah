@@ -449,3 +449,7 @@ Linux-only and disabled by default. Independent Mozilla Autopush transport using
 ## Beta 39 — Bare, purposeful icons
 
 Remove decorative icon tiles from download toast and file rows, home and external-page glyphs, fallback media art, and generic site icons. Keep meaningful artwork, accessible icon buttons and hover/focus feedback. Native light/dark download and Settings regression checks passed.
+
+## Beta 40 — PushForge and Linux notification compatibility
+
+Support authenticated legacy single-record aesgcm in addition to RFC 8291 aes128gcm, with strict header and padding validation. A real isolated PushForge topic delivered to the actual worker. Direct, page-side persistent and push-worker notifications use the local Freedesktop daemon through a bounded Python/Gio helper when available, without putting webpage text in process arguments. Preserve exact-origin permission checks, click and close behavior, and existing rate limits. Settings reports connection and last delivery outcome, without endpoint or payload details. Physical GNOME still needs confirmation.

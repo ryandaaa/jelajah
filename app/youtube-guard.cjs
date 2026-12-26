@@ -181,21 +181,48 @@ if(typeof process!=='undefined'&&process.type==='renderer'&&window.top===window)
  for(const kind of ['input','change'])window.addEventListener(kind,e=>{if(reported||!e.isTrusted||!e.target?.closest?.('input,textarea,select,[contenteditable]'))return;reported=true;ipcRenderer.send('jelajah:dirty-page')},{capture:true,passive:true});
 }
 
-// Electron 45 on Linux accepts page-side persistent notification calls but
-// does not deliver them to the OS. Match only the page-side call, never
-// pretend to implement a Push service or a service worker notification event.
+// Linux notification compatibility. Use the local libnotify pathway when
+// present for direct and page-side service-worker notifications. No network.
 if(typeof process!=='undefined'&&process.type==='renderer'&&process.platform==='linux'&&process.versions?.electron?.startsWith('45.')&&window.top===window&&location.protocol==='https:'){
  const {contextBridge,ipcRenderer}=require('electron');
  try{
   contextBridge.exposeInMainWorld('__jelajahNotificationCompat',{
    permission:()=>ipcRenderer.sendSync('jelajah:notification-permission'),
-   show:(title,body,tag,silent)=>ipcRenderer.invoke('jelajah:page-notification',{title,body,tag,silent})
+   show:(title,body,tag,silent,directId=null)=>ipcRenderer.invoke('jelajah:page-notification',{title,body,tag,silent,directId}),
+   directEnabled:()=>ipcRenderer.sendSync('jelajah:direct-notice-enabled'),
+   close:id=>ipcRenderer.invoke('jelajah:page-notification-close',id),
+   onEvent:callback=>{ipcRenderer.on('jelajah:direct-notice-event',(_e,value)=>{if(typeof value?.id==='string'&&['click','close'].includes(value.type))callback(value.id,value.type)})}
   });
   contextBridge.executeInMainWorld({func:()=>{
    // Electron's boolean check otherwise reports Ask as denied, so
    // a site that tests permission === 'default' never offers its opt-in.
    const permission=Object.getOwnPropertyDescriptor(Notification,'permission');
    if(permission?.configurable)Object.defineProperty(Notification,'permission',{...permission,get:()=>window.__jelajahNotificationCompat.permission()});
+   // Linux systems with libnotify can use a bounded, origin-checked local
+   // notification bridge instead of Chromium's unreliable desktop portal.
+   // Native permission requests and other static Notification methods remain.
+   if(window.__jelajahNotificationCompat.directEnabled()){
+    const Native=window.Notification,active=new Map();
+    const dispatch=(n,type)=>n.dispatchEvent(new Event(type));
+    window.__jelajahNotificationCompat.onEvent((id,type)=>{
+     const n=active.get(id);if(!n)return;if(type==='close'){active.delete(id);n._closed=true}dispatch(n,type)
+    });
+    const Compat=new Proxy(Native,{construct(_ctor,args){
+     if(!args.length)throw new TypeError('Notification title required');
+     const title=String(args[0]).slice(0,180),o=args[1]||{},id=crypto.randomUUID(),n=new EventTarget();
+     Object.setPrototypeOf(n,Native.prototype);
+     const props={title,body:String(o.body||'').slice(0,1200),tag:String(o.tag||'').slice(0,100),dir:String(o.dir||'auto'),lang:String(o.lang||''),icon:String(o.icon||''),badge:String(o.badge||''),image:String(o.image||''),data:o.data??null,timestamp:Number.isFinite(o.timestamp)?o.timestamp:Date.now(),silent:o.silent===true,renotify:o.renotify===true,requireInteraction:o.requireInteraction===true,vibrate:[],actions:[]};
+     for(const [k,v] of Object.entries(props))Object.defineProperty(n,k,{value:v,enumerable:true});
+     Object.defineProperty(n,'_closed',{value:false,writable:true});
+     for(const type of ['show','click','close','error']){let listener=null;Object.defineProperty(n,'on'+type,{get:()=>listener,set:v=>{if(listener)n.removeEventListener(type,listener);listener=typeof v==='function'?v:null;if(listener)n.addEventListener(type,listener)}})}
+     Object.defineProperty(n,'close',{value:()=>{if(n._closed)return;n._closed=true;active.delete(id);window.__jelajahNotificationCompat.close(id).catch(()=>{});dispatch(n,'close')}});
+     if(Native.permission!=='granted'){queueMicrotask(()=>{if(!n._closed)dispatch(n,'error')});return n}
+     active.set(id,n);if(active.size>20){const [oldId,old]=active.entries().next().value;active.delete(oldId);old.close()}
+     window.__jelajahNotificationCompat.show(title,props.body,props.tag,props.silent,id).then(r=>{if(n._closed)return;if(r?.ok)dispatch(n,'show');else{active.delete(id);dispatch(n,'error')}}).catch(()=>{active.delete(id);if(!n._closed)dispatch(n,'error')});
+     return n
+    }});
+    Object.defineProperty(window,'Notification',{value:Compat,writable:true,configurable:true});
+   }
    const proto=window.ServiceWorkerRegistration?.prototype,original=proto&&Object.getOwnPropertyDescriptor(proto,'showNotification');
    if(!original?.configurable||typeof original.value!=='function')return;
    Object.defineProperty(proto,'showNotification',{...original,value:async function(title,options={}){

@@ -26,10 +26,10 @@ class Registrations{
 }
 class PushService{
  constructor({store,session,WebContentsView,allowed,notify,active,makeSocket,enabled=false}){
-  this.store=store;this.session=session;this.allowed=allowed;this.notify=notify;this.active=active;this.makeSocket=makeSocket;this.enabled=false;this.data=null;this.transport=null;this.pendingScopes=new Set();this.generation=0;this.rates=new Map();this.recent=new Map();this.visibility=new Map();this.registration=new Registrations({session,WebContentsView,onDelete:scope=>{this.revokeScope(scope).catch(()=>{})}});
+  this.store=store;this.session=session;this.allowed=allowed;this.notify=notify;this.active=active;this.makeSocket=makeSocket;this.enabled=false;this.data=null;this.transport=null;this.pendingScopes=new Set();this.generation=0;this.rates=new Map();this.recent=new Map();this.visibility=new Map();this.lastResult=null;this.registration=new Registrations({session,WebContentsView,onDelete:scope=>{this.revokeScope(scope).catch(()=>{})}});
   if(enabled)this.enable().catch(()=>{})
  }
- status(){return {enabled:this.enabled,available:this.store.available(),subscriptions:this.data?.rows.length||0}}
+ status(){return {enabled:this.enabled,available:this.store.available(),subscriptions:this.data?.rows.length||0,connected:this.transport?.ready===true,lastResult:this.lastResult}}
  permits(scope){const origin=scopeOrigin(scope);return this.enabled&&!!origin&&this.allowed(origin)}
  save(){this.store.write(this.data)}
  async enable(){
@@ -81,7 +81,7 @@ class PushService{
  }
  async revokeOrigin(origin){if(!this.data)return;for(const r of [...this.data.rows])if(scopeOrigin(r.scope)===origin)await this.revokeScope(r.scope)}
  async disable(){
-  this.generation++;this.enabled=false;this.registration.close();const t=this.transport;this.transport=null;
+  this.generation++;this.enabled=false;this.lastResult=null;this.registration.close();const t=this.transport;this.transport=null;
   this.clearVisibility();
   try{if(this.data){const channels=[...this.data.rows.map(r=>r.channel),...this.data.pending];this.data.rows=[];this.data.pending=[];this.data.uaid='';this.store.erase();if(t?.ready)await Promise.race([Promise.allSettled(channels.map(id=>t.unregister(id))),wait(2000)])}else this.store.erase()
   }finally{t?.close()}return this.status()
@@ -93,16 +93,16 @@ class PushService{
   const now=Date.now();for(const [k,v] of this.recent)if(v<now-3600000)this.recent.delete(k);
   for(const [k,v] of this.rates)if(!v.some(x=>x>now-60000))this.rates.delete(k);
   const origin=scopeOrigin(r.scope),rate=(this.rates.get(origin)||[]).filter(x=>x>now-60000);if(rate.length>=20||this.recent.size>1000)return 102;this.rates.set(origin,[...rate,now]);
-  let data;try{data=decrypt(m.data,m.headers,r.keys)}catch{return 101}
+  this.lastResult='Received';let data;try{data=decrypt(m.data,m.headers,r.keys)}catch{this.lastResult='Decryption failed';return 101}
   if(!this.permits(r.scope)||!this.data.rows.includes(r))return 102;
   const marker=Symbol();let pending=this.visibility.get(r.scope);
   if(!pending){pending=new Map();this.visibility.set(r.scope,pending)}
   const timer=setTimeout(()=>{pending.delete(marker);if(!pending.size)this.visibility.delete(r.scope);if(this.workerAllowed(r.scope))Promise.resolve(this.notify?.(r.scope)).catch(()=>{})},6500);timer.unref?.();pending.set(marker,timer);
-  try{if(!await this.registration.deliver(r.scope,data,()=>this.workerAllowed(r.scope)&&this.data.rows.includes(r))){clearTimeout(timer);pending.delete(marker);return 102}}
-  catch{clearTimeout(timer);pending.delete(marker);return 102}
-  this.recent.set(duplicate,now);return 100
+  try{if(!await this.registration.deliver(r.scope,data,()=>this.workerAllowed(r.scope)&&this.data.rows.includes(r))){clearTimeout(timer);pending.delete(marker);this.lastResult='Worker unavailable';return 102}}
+  catch{clearTimeout(timer);pending.delete(marker);this.lastResult='Worker delivery failed';return 102}
+  if(this.lastResult!=='Desktop accepted')this.lastResult='Delivered to worker';this.recent.set(duplicate,now);return 100
  }
- visible(scope){const pending=this.visibility.get(scope);if(pending){for(const timer of pending.values())clearTimeout(timer);this.visibility.delete(scope)}}
+ visible(scope){const pending=this.visibility.get(scope);if(pending){this.lastResult='Desktop accepted';for(const timer of pending.values())clearTimeout(timer);this.visibility.delete(scope)}}
  clearVisibility(){for(const scope of this.visibility.keys())this.visible(scope)}
  workerAllowed(scope){return this.permits(scope)&&this.data?.rows.some(r=>r.scope===scope)}
  close(){this.enabled=false;this.generation++;this.transport?.close();this.transport=null;this.registration.close();this.clearVisibility()}

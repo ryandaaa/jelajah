@@ -56,3 +56,12 @@ test('same application key creates distinct scope subscriptions; permission revo
  await s.disable();assert.equal(s.status().enabled,false);assert.equal(store.read().rows.length,0);await assert.rejects(req(a,'get'));assert.equal(await s.receive(m),102);
  }finally{s.close();fs.rmSync(dir,{recursive:true,force:true})}
 });
+
+// Synthetic independent ciphertext from @pushforge/builder, generated locally.
+test('legacy aesgcm accepts actual PushForge ciphertext, rejects altered records and duplicate parameters',()=>{
+ const f={"keys":{"privateKey":"sRoEuKLx-lD06jdkth2_baOC-M2MLuqfmifOL0H903A","p256dh":"BMMFnQq2__ImRDO2ct8LE0bo22WkBSPa2nMi5SG2iz7d6rmQm6ixAZFwnVWxEsXwJzn2j9_nyM0wrpwhkqnuM98","auth":"OpthgL94SzD9hWBXwWJJOQ"},"data":"a9F4gnHTdQTvqCCXUf9Stl64frZIQD37Ug30L2JZaVrtcNHcfZPGANFGQnqnBpH_kk3NeLk-p3jaIra8fB2xoDyCgQoGY_bMQOpR5TUMKTAKUibmV8XOv0Y_rb4","headers":{"encoding":"aesgcm","encryption":"salt=UN_7Rffj2BfYTY4MNDaqyg","crypto_key":"dh=BA-t2rs3b6J5ibbo33Ipmj3vaxAOt6mn6jyfhK67zAFTzhUuIgB4TVMuwB2QAnZpRVs6jBumG_XN6J-ZFec4Kx0"},"payload":{"title":"Fixture","body":"Unicode é你好🚀"}};
+ assert.deepEqual(JSON.parse(decrypt(f.data,f.headers,f.keys)),f.payload);
+ assert.throws(()=>decrypt(f.data,f.headers,makeKeys()));
+ assert.throws(()=>decrypt(f.data,{...f.headers,encryption:f.headers.encryption+';salt=bad'},f.keys));
+ const mutated=Buffer.from(f.data,'base64url');mutated[mutated.length-1]^=1;assert.throws(()=>decrypt(b64(mutated),f.headers,f.keys));
+});
