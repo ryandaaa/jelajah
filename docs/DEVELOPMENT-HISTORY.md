@@ -484,3 +484,10 @@ entries are validated. 638 synthetic valid round trips cover the previous
 - Electron 45 isolated zoom mode keeps the factor per WebContents, including cross-origin navigation, reload, redirects, and different zoom settings in same-origin tabs or Dwindle panes. Apply the stored factor before exposing newly loaded views, with guarded navigation/document-ready checks.
 - Default website zoom remains independent of built-in page/interface scale and explicit tab overrides; Ctrl+0 restores the configured default. A newly resumed native view retains its tab zoom.
 - Regression: `zoom-native-test.py` opens actual local guest pages in Electron. Beta 42 reproduced 100% on first navigation with 150% selected. Checks below cover loaded pages, not an invariant about the very first inline script before Chromium commits zoom.
+
+
+## Beta 44 — keep the hover sidebar open while closing tabs
+
+- Closing a tab from the collapsed sidebar's hover view now updates the list in place instead of dismissing the entire overlay. The close button and the tab context menu's Close tab action share the same path; the context menu alone is dismissed.
+- Active-tab replacement, the last-tab New Tab fallback, pinned popover state, and collapsed rail scroll synchronization are retained. Moving the pointer away still dismisses the hover view normally.
+- Added `hover-close-native-test.py` to exercise the actual native hover surface with X11 mouse events at 100% and 125% interface scales.

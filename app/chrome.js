@@ -756,6 +756,15 @@ function refreshHover(animate=false,focusPinned=false){
 function openHover(){if(zenMode||!state.collapsed||hoverOpen||hoverReentryBlocked||toolbarEditing||findOpen||commandOpen||overlayKind==='suggestions'||overlayKind==='menu')return;closeAutoToolbar();hoverOpen=true;hoverMenu='';hoverContext=null;refreshHover(true)}
 function closeHover(animate=true,byPointer=false){clearTimeout(hoverTimer);hoverTimer=null;if(hoverTileDrag){hoverTileDrag=null;window.nativeJelajah.splitPreview(null).catch(()=>{})}if(!hoverOpen)return;hoverReentryBlocked=!byPointer;hoverOpen=false;if(hoverMenu)menuFor=null;hoverMenu='';hoverContext=null;closePinned();workspaceUI={open:false,mode:null,error:''};if(suggest.input==='hover')suggest={input:null,query:'',items:[],selected:-1};if(overlayKind==='sidebar'){overlayKind='';window.nativeJelajah.hideOverlay(animate&&!matchMedia('(prefers-reduced-motion:reduce)').matches).catch(()=>{})}}
 function closeHoverContext(){if(!hoverOpen||!hoverMenu)return;hoverMenu='';hoverContext=null;menuFor=null;refreshHover(false)}
+// Closing a row is an in-place list edit, not a navigation gesture. Keep the
+// native sidebar visible; refresh its rows and active selection after removal.
+function closeTabFromOverlay(id){
+ if(hoverOpen&&overlayKind==='sidebar'){
+  hoverMenu='';hoverContext=null;menuFor=null;
+  closeTab(id);refreshHover(false);return
+ }
+ closeMenus();closeTab(id)
+}
 function scheduleHover(e){if(tileDrag||!state.collapsed||hoverReentryBlocked||!e.target.closest('.tabs-scroll,.pinned-region,.sidebar-top'))return;clearTimeout(hoverTimer);hoverTimer=setTimeout(()=>{hoverTimer=null;openHover()},110)}
 $('sidebar').addEventListener('pointerover',scheduleHover);
 $('sidebar').addEventListener('pointermove',e=>{
@@ -836,7 +845,7 @@ function handleOverlayEvent(event){
  }
  if(kind!=='click')return;
  if(d.suggestion!==undefined){chooseSuggestion(Number(d.suggestion));return}
- if(d.unpinTab){unpinFromPopover(d.unpinTab);return}if(d.tab){if(Date.now()<ignoreTabClickUntil)return;selectTabGesture(d.tab,d.tabModifier||'');return}if(d.closeTab){closeTab(d.closeTab);closeHover();return}
+ if(d.unpinTab){unpinFromPopover(d.unpinTab);return}if(d.tab){if(Date.now()<ignoreTabClickUntil)return;selectTabGesture(d.tab,d.tabModifier||'');return}if(d.closeTab){closeTabFromOverlay(d.closeTab);return}
  if(d.tabMenu&&hoverOpen){let t=state.tabs.find(x=>x.id===d.tabMenu);if(!t||sameMenuTrigger('hover-tab:'+t.id))return;menuFor=menuFor===t.id?null:t.id;hoverMenu=menuFor?tabMenuMarkup(t):'';hoverContext=null;refreshHover();return}
  if(d.space){changeSpace(d.space);closeHover();return}if(d.local){openInternal(d.local);return}
  if(d.selectionSpace){moveSelection(d.selectionSpace);return}
@@ -855,7 +864,7 @@ function handleOverlayEvent(event){
  if(a==='reload'){closeHover();closeAutoToolbar();if(failedTabs.has(active().id)){retryError();return}if(['external','local-file'].includes(current().kind))window.nativeJelajah.reload(active().id).catch(()=>{});else renderPage(true);return}
  if(['history','library','settings','extensions'].includes(a)){openInternal(a);closeHover();return}
  if(a==='install-store-current'){closeHover();closeAutoToolbar();installStore(current().url);return}
- if(a==='split-pick'){pickSplit(d.splitTab);return}if(a==='split-exit'){endSplit();return}if(a==='split-swap'){swapSplit();return}if(a==='split-focus'){focusOtherPane(menuFor||active().id);return}if(a==='split-detach'){detachPane(menuFor);return}if(a==='pin-selected'){let id=menuFor;closeMenus();togglePin(id);return}if(a==='duplicate-selected'){let t=state.tabs.find(x=>x.id===menuFor);closeMenus();if(t)addTab(current(t),t.space);return}if(a==='close-selected'){let id=menuFor;closeMenus();closeTab(id);return}
+ if(a==='split-pick'){pickSplit(d.splitTab);return}if(a==='split-exit'){endSplit();return}if(a==='split-swap'){swapSplit();return}if(a==='split-focus'){focusOtherPane(menuFor||active().id);return}if(a==='split-detach'){detachPane(menuFor);return}if(a==='pin-selected'){let id=menuFor;closeMenus();togglePin(id);return}if(a==='duplicate-selected'){let t=state.tabs.find(x=>x.id===menuFor);closeMenus();if(t)addTab(current(t),t.space);return}if(a==='close-selected'){closeTabFromOverlay(menuFor);return}
  if(['zoom-in','zoom-out','zoom-reset'].includes(a)){const t=state.tabs.find(x=>x.id===menuFor)||active();closeMenu();if(hoverOpen){hoverMenu='';refreshHover()}changeZoom(a==='zoom-out'?-1:1,a==='zoom-reset',t);return}
 }
 $('sidebar').addEventListener('contextmenu',e=>{
