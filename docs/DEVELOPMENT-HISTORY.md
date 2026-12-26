@@ -462,3 +462,17 @@ recovery generations immediately; legacy history snapshots are migrated and
 stale renderer storage cannot restore a deleted row. Clear-all history has a
 native confirmation. Main-branch builds sign and verify individual artifact
 digests with GitHub/Sigstore provenance; OS-native signing is not implied.
+
+## Beta 42 — lossless workspace backup boundaries
+
+Alignment of export/import at 40 workspaces, 300 tabs and 16 MiB, including
+empty-workspace placeholders, explicit merge/replace with no partial import,
+and a second native warning before replacement. Workspace names and URL
+entries are validated. 638 synthetic valid round trips cover the previous
+100/101, 200/201 and 20/21 workspace boundaries and the maximum size.
+
+- Handle Electron 45 display-capture separately from camera/microphone.
+  Native one-time approval, exact active HTTPS main-frame matching, and a
+  source picker for modern getDisplayMedia. PipeWire/portal support is
+  OS-dependent. Video-only modern picker; legacy capture permission warns
+  that legacy APIs may start a selected capture directly.

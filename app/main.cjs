@@ -1,5 +1,5 @@
 'use strict';
-const {app,BrowserWindow,WebContentsView,session,protocol,ipcMain,dialog,clipboard,Menu,nativeTheme,webContents,net,nativeImage,safeStorage,shell:osShell,Notification}=require('electron');
+const {app,BrowserWindow,WebContentsView,session,protocol,ipcMain,dialog,clipboard,Menu,nativeTheme,webContents,net,desktopCapturer,nativeImage,safeStorage,shell:osShell,Notification}=require('electron');
 const linuxNotice=require('./linux-notification.cjs');const {PushService}=require('./web-push-service.cjs');const {PushStore,scopeOrigin}=require('./web-push-store.cjs');const {safeStorageAdapter}=require('./password-vault.cjs');let webPush=null;
 const faviconTools=require('./favicon.cjs');const sessionTools=require('./session-store.cjs');const localFiles=require('./local-file-tools.cjs').createRegistry();const readerTools=require('./reader-tools.cjs');const filterTools=require('./filter-updates.cjs');let sessionBackup=null,filterCacheFile=null,filterUpdatedAt=null,filterUpdating=false;const memorySaver=require('./memory-saver.cjs');let memoryTimer=null,memoryBusy=false;const sleepingTabs=new Set();const mprisBridge=require('./mpris-bridge.cjs');let mpris=null;const sitePermissions=require('./site-permissions.cjs');const downloadManager=require('./download-manager.cjs');let downloads=null;const passwordService=require('./password-service.cjs');let passwordManager=null;const mediaControls=require('./media-controls.cjs');const themeBridge=require('./native-theme.cjs');const store=require('./store.cjs');const youtube=require('./youtube-guard.cjs');const spotify=require('./spotify-compat.cjs');const whatsapp=require('./whatsapp-compat.cjs');const path=require('node:path');const fs=require('node:fs');const {pathToFileURL}=require('node:url');const crypto=require('node:crypto');
 app.setName('Jelajah');app.enableSandbox();protocol.registerSchemesAsPrivileged([{scheme:'jelajah-local',privileges:{standard:true,secure:true,supportFetchAPI:true,stream:true}}]);
@@ -515,11 +515,14 @@ function setupWebPush(){
  }catch{webPush?.close();webPush=null}
 }
 function setSessionPolicies(){
+ const share=require('./screen-share.cjs').createScreenShare({getActive:()=>liveContents(views.get(activeId)?.view),getWindow:()=>win,getSources:options=>desktopCapturer.getSources(options),showDialog:(parent,options)=>dialog.showMessageBox(parent,options)});
+ ses.setDisplayMediaRequestHandler((request,callback)=>{share.select(request).then(result=>{try{callback(result)}catch{}}).catch(()=>{try{callback(null)}catch{}})});
  ses.setPermissionCheckHandler((wc,permission,origin,details)=>{
   if(permission==='mediaKeySystem')return spotifyPermission(wc,permission,origin,details);
   if(!wc&&permission==='notifications')return sitePermissions.decision(prefs.sitePermissions,sitePermissions.originOf(origin),['notifications'])==='allow';
   const exact=requestingSite(wc,origin,details);
   if(permission==='fullscreen')return !!exact;
+  if(permission==='display-capture')return false; // always require an explicit per-request prompt
   if(!exact)return false;
   return sitePermissions.decision(prefs.sitePermissions,exact,sitePermissions.keysFor(permission,details,false))==='allow'
  });
@@ -528,6 +531,7 @@ function setSessionPolicies(){
   const origin=requestingSite(wc,details.requestingUrl||details.securityOrigin||'',details);
   if(!origin||!win||win.isDestroyed()){cb(false);return}
   if(permission==='fullscreen'){cb(true);return}
+  if(permission==='display-capture'){share.permission(wc,origin,details).then(ok=>{try{cb(ok)}catch{}},()=>{try{cb(false)}catch{}});return}
   const keys=sitePermissions.keysFor(permission,details,true),decision=sitePermissions.decision(prefs.sitePermissions,origin,keys);
   if(decision==='allow'){cb(true);return}if(decision==='block'||tabForContents(wc)!==views.get(activeId)||!win.isFocused()){cb(false);return}
   dialog.showMessageBox(win,{type:'question',message:'Allow '+keys.join(' and ')+'?',detail:origin,buttons:['Block','Allow','Not now'],defaultId:2,cancelId:2,noLink:true}).then(r=>{
@@ -710,7 +714,23 @@ downloads=downloadManager.createDownloads({onStart:row=>showDownloadToast(row),o
  ipcMain.on('jelajah:file-drop',(e,paths)=>{if(!trusted(e)||!Array.isArray(paths))return;for(const file of paths.slice(0,10)){const item=localFiles.add(file);if(item)notify('local-file',{entry:item});else notify('toast',{text:'Unsupported local file. Choose HTML, PDF or an image under 128 MiB.'})}});
  ipcMain.on('jelajah:mode',e=>{e.returnValue=trusted(e)&&privateMode});handle('private-window',privateWindow);ipcMain.on('jelajah:session-read',e=>{e.returnValue=trusted(e)&&sessionBackup?sessionBackup.initial():null});ipcMain.on('jelajah:session-write',(e,value)=>{if(trusted(e)&&sessionBackup)sessionBackup.write(value)});ipcMain.on('jelajah:session-commit',(e,value)=>{e.returnValue=!!(trusted(e)&&sessionBackup&&sessionBackup.write(value,true))});handle('history-confirm-clear',async()=>{if(privateMode)return false;const r=await dialog.showMessageBox(win,{type:'warning',title:'Clear browsing history',message:'Clear all browsing history?',detail:'Open tabs, their navigation history, bookmarks, downloads and recently closed tabs are kept.',buttons:['Cancel','Clear history'],defaultId:0,cancelId:0,noLink:true});return r.response===1});
  handle('workspace-export',async value=>{if(privateMode)return {message:'Workspace export is disabled in private browsing.'};try{const state=JSON.parse(value);const data=sessionTools.exportWorkspaces(state);const pick=await dialog.showSaveDialog(win,{title:'Export local workspaces — file contains website URLs',defaultPath:path.join(app.getPath('downloads'),'Jelajah-Workspaces.json'),filters:[{name:'Jelajah workspace',extensions:['json']}]});if(pick.canceled||!pick.filePath)return {message:'Export cancelled.'};atomic(pick.filePath,data);return {message:'Workspaces exported locally.'}}catch{return {message:'Workspace export failed.'}}});
- handle('workspace-import',async()=>{if(privateMode)return {message:'Workspace import is disabled in private browsing.'};try{const pick=await dialog.showOpenDialog(win,{title:'Import workspaces',properties:['openFile'],filters:[{name:'Jelajah workspace',extensions:['json']}]});if(pick.canceled)return null;const f=pick.filePaths[0];if(fs.statSync(f).size>2*1024*1024)throw Error('File too large');const data=sessionTools.importWorkspaces(JSON.parse(fs.readFileSync(f,'utf8')));const choice=await dialog.showMessageBox(win,{type:'question',title:'Import workspaces?',message:'Import '+data.spaces.length+' workspace(s) with '+data.total+' tab(s)?',detail:'Existing workspaces are kept. URLs are restored locally; no passwords, cookies or other vault records are imported.',buttons:['Cancel','Import'],defaultId:0,cancelId:0,noLink:true});return choice.response===1?data:null}catch{return {message:'Invalid workspace file.'}}});
+ handle('workspace-import',async(currentSpaces,currentTabs)=>{
+  if(privateMode)return {message:'Workspace import is disabled in private browsing.'};
+  const policy=require('./workspace-policy.js');
+  try{
+   if(!Number.isInteger(currentSpaces)||!Number.isInteger(currentTabs)||currentSpaces<1||currentTabs<1)return {message:'Invalid current workspace state.'};
+   const pick=await dialog.showOpenDialog(win,{title:'Import workspaces',properties:['openFile'],filters:[{name:'Jelajah workspace',extensions:['json']}]});if(pick.canceled)return null;
+   const f=pick.filePaths[0],fd=fs.openSync(f,'r');let data;
+   try{const stat=fs.fstatSync(fd);if(!stat.isFile()||stat.size>policy.MAX_BYTES)throw Error('File too large');const raw=Buffer.alloc(stat.size+1);let count=0,n;while(count<raw.length&&(n=fs.readSync(fd,raw,count,raw.length-count,null))>0)count+=n;if(count!==stat.size)throw Error('File changed');data=sessionTools.importWorkspaces(JSON.parse(raw.subarray(0,count).toString('utf8')))}finally{fs.closeSync(fd)}
+   const fits=currentSpaces+data.spaces.length<=policy.MAX_SPACES&&currentTabs+data.total<=policy.MAX_TABS;
+   const buttons=fits?['Cancel','Add workspaces','Replace workspaces']:['Cancel','Replace workspaces'];
+   const choice=await dialog.showMessageBox(win,{type:'question',title:'Import workspaces?',message:'Import '+data.spaces.length+' workspace(s) with '+data.total+' tab(s)?',detail:fits?'Add separate workspaces or replace your existing workspace layout. History, bookmarks, cookies and vault are not imported.':'Adding the backup would exceed the 40-workspace or 300-tab limit. Replace existing workspaces to restore the complete backup, or cancel.',buttons,defaultId:0,cancelId:0,noLink:true});
+   if(choice.response===0)return null;
+   if(fits&&choice.response===1)return {...data,mode:'merge'};
+   const confirmation=await dialog.showMessageBox(win,{type:'warning',title:'Replace workspaces?',message:'Replace all current workspaces and open tabs?',detail:'This also clears the recently closed tab list. Unsaved page changes may be lost. Export your current workspaces first if you want to keep them. History, bookmarks, site data, downloads and passwords are kept.',buttons:['Cancel','Replace workspaces'],defaultId:0,cancelId:0,noLink:true});
+   return confirmation.response===1?{...data,mode:'replace'}:null
+  }catch{return {message:'Invalid or oversized workspace file.'}}
+ });
  handle('filter-update',()=>privateMode?blockerInfo():updateFilters());
  handle('memory-info',memoryInfo);handle('memory-enable',value=>{if(typeof value==='boolean'){prefs.memorySaver=value;persist();scheduleMemory()}return memoryInfo()});handle('memory-idle',value=>{if([10,15,30,60].includes(value)){prefs.memoryIdle=value;persist()}return memoryInfo()});handle('memory-sweep',()=>sweepMemory(true));handle('tab-pin',(id,pinned)=>{const t=views.get(id);if(t&&typeof pinned==='boolean')t.pinned=pinned;return true});
  handle('site-info',siteInfo);handle('site-change',siteChange);handle('site-clear-data',clearSiteData);handle('task-info',taskInfo);handle('task-suspend',taskSuspend);
