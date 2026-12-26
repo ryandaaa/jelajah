@@ -445,3 +445,7 @@ right-click repositioning are preserved.
 ## Beta 38 — Experimental Web Push
 
 Linux-only and disabled by default. Independent Mozilla Autopush transport using built-in Node cryptography and WebSocket APIs, exact service-worker registration scope, existing notification permissions and encrypted OS-keyring-backed subscription storage. MagicBell delivered a real broadcast to the Linux notification daemon in a disposable integration test; a controlled live push also passed with the tab closed, after browser restart, and subscription revocation; the cloud keyring was replaced only in that fixture because the sandbox blocks its control socket. See [Web Push notes](WEB-PUSH.md) for limits and manual setup.
+
+## Beta 39 — Bare, purposeful icons
+
+Remove decorative icon tiles from download toast and file rows, home and external-page glyphs, fallback media art, and generic site icons. Keep meaningful artwork, accessible icon buttons and hover/focus feedback. Native light/dark download and Settings regression checks passed.
