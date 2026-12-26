@@ -13,16 +13,55 @@ function cleanEntry(e){if(!e||typeof e!=='object')return null;let url,kind=e.kin
 }
 function validState(s){return !!s&&s.version===1&&Array.isArray(s.tabs)&&s.tabs.length>0&&s.tabs.length<=300&&Array.isArray(s.spaces)&&s.spaces.length>0&&s.spaces.length<=40&&s.spaces.every(x=>typeof x==='string'&&x.length<=120)&&s.tabs.every(t=>idOK(t.id)&&typeof t.space==='string'&&s.spaces.includes(t.space)&&Array.isArray(t.entries)&&t.entries.length>0&&t.entries.length<=500&&Number.isInteger(t.pos)&&t.pos>=0&&t.pos<t.entries.length&&(!!cleanEntry(t.entries[t.pos])||(t.entries[t.pos]?.kind==='external'&&/^chrome-extension:\/\/[a-p]{32}\//.test(t.entries[t.pos].url||''))))}
 function sanitizeState(s){if(!validState(s))return null;const fields=['version','theme','spaces','space','width','collapsed','bookmarks','history','tabs','activeBySpace','wash','toolbarAutoHide','splits','uiScale','closedTabs','mru','savedAt','searchEngines','defaultSearchEngine','homepage','newTabHomepage','downloadSound','defaultPageZoom'];const safe={};for(const k of fields)if(Object.hasOwn(s,k))safe[k]=s[k];return safe}
-function atomic(file,obj){const data=JSON.stringify(obj);if(Buffer.byteLength(data)>LIMIT)throw Error('Session too large');const tmp=file+'.'+crypto.randomUUID()+'.tmp';try{fs.writeFileSync(tmp,data,{flag:'wx',mode:0o600});fs.renameSync(tmp,file)}finally{try{fs.rmSync(tmp,{force:true})}catch{}}}
+function atomic(file,obj,durable=false){
+ const data=JSON.stringify(obj);if(Buffer.byteLength(data)>LIMIT)throw Error('Session too large');
+ const tmp=file+'.'+crypto.randomUUID()+'.tmp';
+ try{
+  fs.writeFileSync(tmp,data,{flag:'wx',mode:0o600,flush:durable});fs.renameSync(tmp,file);
+  if(durable&&process.platform!=='win32'){const fd=fs.openSync(path.dirname(file),'r');try{fs.fsyncSync(fd)}catch(e){if(process.platform==='linux'||!['EINVAL','ENOTSUP','EBADF'].includes(e.code))throw e}finally{fs.closeSync(fd)}}
+ }finally{try{fs.rmSync(tmp,{force:true})}catch{}}
+}
 function read(file){try{const st=fs.statSync(file);if(st.size>LIMIT)return null;return JSON.parse(fs.readFileSync(file,'utf8'))}catch{return null}}
+// A recovery snapshot must never contain a history row absent from the
+// newest snapshot. Tabs, bookmarks and workspace recovery remain separate.
+function scrubHistory(backup,current){
+ const allowed=new Set((Array.isArray(current.history)?current.history:[]).map(e=>e?.url));
+ return {...backup,history:(Array.isArray(backup.history)?backup.history:[]).filter(e=>allowed.has(e?.url))};
+}
 function createSessionStore(dir){
  const file=path.join(dir,'session-backup.json'),previous=path.join(dir,'session-backup.previous.json'),marker=path.join(dir,'session-marker.json');
- const wasUnclean=read(marker)?.clean===false;
- const initial=sanitizeState(read(file))||sanitizeState(read(previous));let latest=initial,timer=null;
- try{atomic(marker,{clean:false,startedAt:Date.now()})}catch{}
- function flush(){clearTimeout(timer);timer=null;if(!latest)return;try{const old=sanitizeState(read(file));if(old)atomic(previous,old);atomic(file,latest)}catch{}}
- function write(value){if(typeof value!=='string'||Buffer.byteLength(value)>LIMIT)return false;let parsed;try{parsed=sanitizeState(JSON.parse(value))}catch{return false}if(!parsed)return false;latest=parsed;if(!timer){timer=setTimeout(flush,1000);timer.unref()}return true}
- return {initial:()=>({state:initial,unclean:wasUnclean}),write,flush,clean(){flush();try{atomic(marker,{clean:true,endedAt:Date.now()})}catch{}}}
+ const lastMarker=read(marker),wasUnclean=lastMarker?.clean===false;
+ let authoritative=lastMarker?.storageVersion===2;
+ const primary=sanitizeState(read(file)),oldBackup=sanitizeState(read(previous));
+ const initial=primary||oldBackup;let latest=initial,timer=null,dirty=!primary&&!!initial;
+ // Repair legacy copies even if no new navigation occurs after upgrade.
+ if(primary&&oldBackup)try{atomic(previous,scrubHistory(oldBackup,primary))}catch{}
+ function mark(clean){atomic(marker,{storageVersion:authoritative?2:1,clean,...(clean?{endedAt:Date.now()}:{startedAt:Date.now()})},true)}
+ try{mark(false)}catch{}
+ function flush(erase=false){
+  clearTimeout(timer);timer=null;
+  if(!latest)return true;
+  if(!dirty&&!erase)return true;
+  try{
+   const old=sanitizeState(read(file));
+   // Privacy commits synchronously replace BOTH copies before acknowledging.
+   // Normal writes preserve the prior workspace but never its removed history.
+   if(erase||!authoritative)atomic(previous,latest,true);
+   else if(old)atomic(previous,scrubHistory(old,latest));
+   atomic(file,latest,erase||!authoritative);
+   if(!authoritative){authoritative=true;try{mark(false)}catch(e){authoritative=false;throw e}}
+   dirty=false;return true;
+  }catch{return false}
+ }
+ function write(value,immediate=false){
+  if(typeof value!=='string'||Buffer.byteLength(value)>LIMIT)return false;
+  let parsed;try{parsed=sanitizeState(JSON.parse(value))}catch{return false}
+  if(!parsed)return false;
+  latest=parsed;dirty=true;
+  if(immediate)return flush(true);
+  if(!timer){timer=setTimeout(()=>flush(),1000);timer.unref()}return true
+ }
+ return {initial:()=>({state:initial,unclean:wasUnclean,authoritative}),write,flush,clean(){if(flush())try{mark(true)}catch{}}}
 }
 function exportWorkspaces(state){
  if(!validState(state))throw Error('Invalid workspace state');return {format:'jelajah-workspaces',version:1,spaces:state.spaces.map(name=>{

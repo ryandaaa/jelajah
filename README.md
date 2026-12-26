@@ -6,7 +6,7 @@
   <p>
     <a href="https://github.com/ryandaaa/jelajah/actions/workflows/build-desktop.yml"><img src="https://github.com/ryandaaa/jelajah/actions/workflows/build-desktop.yml/badge.svg" alt="Desktop builds" /></a>
     <br />
-    <sub>Beta 40 · Electron 45.8.2 · Chromium</sub>
+    <sub>Beta 41 · Electron 45.8.2 · Chromium</sub>
   </p>
   <p>
     <a href="#download"><b>Download</b></a> ·
@@ -83,11 +83,22 @@
     <tr><td>macOS Apple Silicon / Intel</td><td>App ZIP</td><td>Extract <code>Jelajah.app</code>. Ad-hoc signed, not Developer ID signed or notarized.</td></tr>
   </tbody>
 </table>
+<h3>Verify before installing</h3>
+<p>From Beta 41, successful main-branch builds include GitHub-backed signed build provenance for the individual packages and SHA-256 manifests. Use a recent <a href="https://cli.github.com/">GitHub CLI</a> and verify the actual downloaded file, not just its ZIP container:</p>
+
+```sh
+gh attestation verify './jelajah_0.1.0~beta41_amd64.deb' \
+  --repo ryandaaa/jelajah \
+  --signer-workflow ryandaaa/jelajah/.github/workflows/build-desktop.yml \
+  --source-ref refs/heads/main --deny-self-hosted-runners
+```
+
+<p>Replace the filename with your package. Add <code>--source-digest COMMIT_SHA</code> to require a particular source revision. A successful check binds those exact bytes to the repository's CI identity; it is not an OS code-signing certificate, notarization, an APT repository signature, or a guarantee that the software has no vulnerabilities. Do not install if verification fails. See <a href="docs/BUILD-VERIFICATION.md">build verification</a>.</p>
 <p><sub>Every artifact contains a SHA-256 checksum. Debian is the primary tested desktop. RPM, AppImage, Windows and macOS packages remain experimental until tested interactively on their target systems.</sub></p>
 
 <h2 id="build-from-source">Build from source</h2>
 
-<p>Requires Node.js 24, Python 3.12, npm, and the matching native OS runner. Linux additionally needs <code>curl</code>, <code>unzip</code>, <code>dpkg-deb</code>, <code>rpm</code> (including rpmbuild), <code>rpm2cpio</code>, <code>cpio</code>, and <code>desktop-file-utils</code>.</p>
+<p>Requires Node.js 24, Python 3.12+ (CI pins 3.14.11), npm, and the matching native OS runner. Linux additionally needs <code>curl</code>, <code>unzip</code>, <code>dpkg-deb</code>, <code>rpm</code> (including rpmbuild), <code>rpm2cpio</code>, <code>cpio</code>, and <code>desktop-file-utils</code>.</p>
 
 <pre><code>git clone https://github.com/ryandaaa/jelajah.git
 cd jelajah

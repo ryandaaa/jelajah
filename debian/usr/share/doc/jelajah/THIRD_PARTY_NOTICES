@@ -8,7 +8,7 @@ Upstream: https://github.com/easylist/easylist
 Original list headers retained; see https://easylist.to/pages/licence.html
 Onest font: SIL Open Font License 1.1, https://github.com/simpals/onest
 
-ZIP extraction: yauzl 3.2.0 and dependencies, licenses in node_modules.
+ZIP extraction: yauzl 3.2.1 and dependencies, licenses in node_modules.
 CRX3 signature format and production publisher key fingerprint referenced from:
 https://chromium.googlesource.com/chromium/src/+/refs/heads/main/components/crx_file/crx3.proto
 https://chromium.googlesource.com/chromium/src/+/refs/heads/main/components/crx_file/crx_verifier.cc

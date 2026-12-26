@@ -44,3 +44,52 @@ test('default website zoom is saved locally and inherited zoom survives workspac
  const exported=session.exportWorkspaces(s);assert.equal(exported.spaces[0].tabs[0].zoom,1.25);assert.equal(exported.spaces[0].tabs[1].zoom,null);
  const restored=session.importWorkspaces(exported);assert.equal(restored.spaces[0].tabs[1].zoom,null);
 });
+
+test('history deletion is synchronous in both generations and survives corrupt primary',()=>{
+ const dir=fs.mkdtempSync(path.join(os.tmpdir(),'jelajah-history-test-'));
+ const primary=path.join(dir,'session-backup.json'),previous=path.join(dir,'session-backup.previous.json');
+ const deleted={url:'https://deleted.example.test/private',title:'Deleted visit'},kept={url:'https://keep.example.test/',title:'Kept visit'};
+ const original={...state(),history:[deleted,kept],bookmarks:[kept]};
+ try{
+  const store=session.createSessionStore(dir);
+  assert(store.write(JSON.stringify(original),true));
+  // A queued ordinary save must not overwrite an acknowledged erase.
+  assert(store.write(JSON.stringify({...original,theme:'light'})));
+  assert(store.write(JSON.stringify({...original,history:[kept]}),true));
+  for(const f of [primary,previous]){const contents=fs.readFileSync(f,'utf8');assert(!contents.includes(deleted.url));assert.deepEqual(JSON.parse(contents).history,[kept]);}
+  // A later normal save cannot rotate the erased history back into recovery.
+  assert(store.write(JSON.stringify({...original,history:[kept],theme:'light'})));assert(store.flush());
+  fs.writeFileSync(primary,'broken');
+  const recovered=session.createSessionStore(dir);
+  assert(recovered.initial().authoritative);assert.deepEqual(recovered.initial().state.history,[kept]);
+  assert.equal(recovered.initial().state.tabs.length,2);assert.deepEqual(recovered.initial().state.bookmarks,[kept]);
+  assert(recovered.write(JSON.stringify({...original,history:[]}),true));
+  for(const f of [primary,previous])assert.deepEqual(JSON.parse(fs.readFileSync(f,'utf8')).history,[]);
+ }finally{fs.rmSync(dir,{recursive:true,force:true})}
+});
+test('legacy backup migration removes deleted history and preserves unrelated recovery state',()=>{
+ const dir=fs.mkdtempSync(path.join(os.tmpdir(),'jelajah-history-legacy-'));
+ try{
+  let kept={url:'https://keep.example.test/',title:'Kept'},deleted={url:'https://erase.example.test/',title:'Deleted'};
+  const p=path.join(dir,'session-backup.json'),q=path.join(dir,'session-backup.previous.json');
+  fs.writeFileSync(p,JSON.stringify({...state(),history:[kept],theme:'light'}));
+  fs.writeFileSync(q,JSON.stringify({...state(),history:[deleted,kept],theme:'dark'}));
+  const store=session.createSessionStore(dir);
+  assert.equal(store.initial().authoritative,false);
+  assert.deepEqual(JSON.parse(fs.readFileSync(q,'utf8')).history,[kept]);
+  assert.equal(JSON.parse(fs.readFileSync(q,'utf8')).theme,'dark');
+  assert(store.write(JSON.stringify({...state(),history:[kept],theme:'light'}),true));
+  assert(session.createSessionStore(dir).initial().authoritative);
+ }finally{fs.rmSync(dir,{recursive:true,force:true})}
+});
+test('ordinary backup rotation respects removed history without explicit privacy commit',()=>{
+ const dir=fs.mkdtempSync(path.join(os.tmpdir(),'jelajah-history-rotation-'));
+ try{
+  const deleted={url:'https://removed.example.test/'},kept={url:'https://keep.example.test/'};
+  const store=session.createSessionStore(dir);
+  assert(store.write(JSON.stringify({...state(),history:[deleted,kept]})));assert(store.flush());
+  assert(store.write(JSON.stringify({...state(),history:[kept]})));assert(store.flush());
+  const backup=JSON.parse(fs.readFileSync(path.join(dir,'session-backup.previous.json'),'utf8'));
+  assert.deepEqual(backup.history,[kept]);
+ }finally{fs.rmSync(dir,{recursive:true,force:true})}
+});

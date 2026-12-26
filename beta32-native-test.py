@@ -75,7 +75,10 @@ try:
    wait(lambda:shell.evaluate("current().kind==='local-file' && current().title==="+json.dumps(path.name)))
    shell.wait_for_timeout(600);return wait(lambda:view(shell.evaluate('current().url')))
   local=drop(html);local.wait_for_selector('h1');assert local.evaluate('window.localRan') is True;shot('Local-HTML')
-  assert 'fixture.html' not in shell.evaluate("localStorage.getItem('jelajah.native.v1')||''")
+  shell.wait_for_timeout(1200)
+  for f in base.rglob('session-backup*.json'):
+   assert 'fixture.html' not in f.read_text()
+  assert shell.evaluate("localStorage.getItem('jelajah.native.v1')===null")
   image=drop(base/'art.png');assert image.evaluate('document.contentType')=='image/png';shot('Local-Image')
   pdf=drop(base/'fixture.pdf');assert pdf.evaluate('document.contentType')=='application/pdf';shell.wait_for_timeout(3000);shot('Local-PDF');pix=Image.open(root/'Jelajah-Beta32-Local-PDF.png').convert('RGB');blue=sum(1 for r,g,b in pix.getdata() if abs(r-18)<20 and abs(g-140)<20 and abs(b-215)<20);print('PDF actual blue pixels',blue,flush=True);assert blue>500,'PDF content not visible'
   print('PASS native file drag HTML, image, PDF accepted; selected paths not persisted',flush=True)

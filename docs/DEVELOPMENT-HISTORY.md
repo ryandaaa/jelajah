@@ -452,4 +452,13 @@ Remove decorative icon tiles from download toast and file rows, home and externa
 
 ## Beta 40 — PushForge and Linux notification compatibility
 
-Support authenticated legacy single-record aesgcm in addition to RFC 8291 aes128gcm, with strict header and padding validation. A real isolated PushForge topic delivered to the actual worker. Direct, page-side persistent and push-worker notifications use the local Freedesktop daemon through a bounded Python/Gio helper when available, without putting webpage text in process arguments. Preserve exact-origin permission checks, click and close behavior, and existing rate limits. Settings reports connection and last delivery outcome, without endpoint or payload details. Physical GNOME still needs confirmation.
+Support authenticated legacy single-record aesgcm in addition to RFC 8291 aes128gcm, with strict header and padding validation. A real isolated PushForge topic delivered to the actual worker. Direct, page-side persistent and push-worker notifications use the local Freedesktop daemon through a bounded Python/Gio helper when available, without putting webpage text in process arguments. Preserve exact-origin permission checks, click and close behavior, and existing rate limits. Settings reports connection and last delivery outcome, without endpoint or payload details. Ryanda subsequently confirmed a real PushForge notification reached native GNOME on his laptop.
+
+## Beta 41 — security audit remediation
+
+Pin yauzl 3.2.1 (CVE-2026-31988), enforce production dependency auditing and pin
+CI actions and language runtimes. Explicit history deletion commits both
+recovery generations immediately; legacy history snapshots are migrated and
+stale renderer storage cannot restore a deleted row. Clear-all history has a
+native confirmation. Main-branch builds sign and verify individual artifact
+digests with GitHub/Sigstore provenance; OS-native signing is not implied.

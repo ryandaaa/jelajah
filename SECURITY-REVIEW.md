@@ -75,3 +75,9 @@ on explicit user commands; production does not enable a remote debug port.
 ## Beta 38 — experimental Web Push
 
 Opt-in regular Linux profile only. Scope-bound subscriptions, existing website notification permission and encrypted local keyring storage. The internal debugger has no exposed listener in normal launches; native notifications use the originating worker identity. The external Mozilla service receives connection and channel metadata. This is an experimental compatibility layer, not audited or full browser Push API parity. See [Web Push details](docs/WEB-PUSH.md).
+
+## Beta 41 — external audit remediation
+
+- Updated yauzl 3.2.0 to 3.2.1 for [CVE-2026-31988](https://github.com/advisories/GHSA-gmq8-994r-jv83). The locked npm production graph is audited at build time.
+- Explicit history removal and all-history clearing commit both recovery copies synchronously. Ordinary rotation filters the older snapshot against current history; migration repairs previous history when the primary is readable. The legacy renderer localStorage session is migrated then removed; it cannot supersede the new authoritative store even if the primary is corrupt. Metadata-only updates cannot recreate a removed history row. Open tabs, tab navigation stacks, recently closed tabs, bookmarks and site data are intentionally kept, and revisiting a site can create a new row. This is logical deletion, not forensic erasure of filesystem blocks or Chromium database journals, OS backups, or external traces.
+- Main-branch packages now receive keyless GitHub/Sigstore provenance with a dedicated job and verification against the exact repository/workflow/commit. Pull requests do not issue provenance. Platform signing and notarization remain separate, and the hosted runner/OS packages are not hermetically pinned. See [verification](docs/BUILD-VERIFICATION.md).
