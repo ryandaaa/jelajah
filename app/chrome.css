@@ -753,3 +753,37 @@ html.native-overlay-document{background:transparent!important}
 .mini-progress input{min-width:0;flex:1;width:100%;height:4px;accent-color:var(--ink);cursor:pointer}
 .mini-progress input:disabled{opacity:.45;cursor:default}
 .mini-progress small{color:var(--muted);font-size:10px;white-space:nowrap;font-variant-numeric:tabular-nums}
+
+/* Beta 35: a compact, keyboard-first switcher; only actual open tabs. */
+.native-overlay-root[data-mode="mru"]{background:transparent;overflow:hidden;border-radius:14px;padding:0}
+.mru-panel{height:100%;display:flex;flex-direction:column;padding:12px 14px 10px;background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:0 12px 36px #0002;overflow:hidden}
+.native-overlay-root[data-mode="mru"][data-fresh="true"] .mru-panel{animation:mru-enter 120ms cubic-bezier(.2,.75,.25,1) both}
+@keyframes mru-enter{from{opacity:0;transform:scale(.97)}to{opacity:1;transform:scale(1)}}
+.mru-panel header,.mru-panel footer{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 3px;flex:none}
+.mru-panel header{height:30px;margin-bottom:6px}
+.mru-panel header strong{font-size:14px;font-weight:650}
+.mru-panel header span,.mru-panel footer{color:var(--muted);font-size:11px}
+.mru-panel footer{height:26px;margin-top:5px}
+.mru-panel kbd{font:inherit;background:var(--shell);padding:2px 4px;border-radius:4px}
+.mru-grid{display:grid;grid-template-columns:repeat(var(--mru-cols,3),minmax(0,1fr));grid-auto-rows:86px;gap:6px;flex:1;min-height:0;overflow:auto;scrollbar-width:thin}
+.mru-item{display:grid;grid-template-rows:27px auto auto;align-content:center;gap:3px;text-align:left;min-width:0;padding:9px 10px;border-radius:9px;background:color-mix(in srgb,var(--ink) 3%,var(--panel));outline-offset:-2px}
+.mru-item.selected{background:color-mix(in srgb,var(--ink) 15%,var(--panel));outline:2px solid color-mix(in srgb,var(--ink) 48%,transparent)}
+.mru-item:not(.selected):hover{background:var(--hover)}
+.mru-item strong,.mru-item small{white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+.mru-item strong{font-size:12px;font-weight:600}.mru-item small{font-size:10px;color:var(--muted)}
+.mru-icon{display:flex;align-items:center;width:24px;height:24px}
+.mru-icon img,.mru-icon svg{width:24px;height:24px;object-fit:contain}
+@media(prefers-reduced-motion:reduce){.mru-panel{animation:none!important}}
+
+/* The neutral loading placeholder is shown only while a guest is waiting for
+   its document. It is not an imitation of a particular website. */
+.native-loading{width:100%;height:100%;min-height:0;display:flex;align-items:flex-start;justify-content:center;padding:clamp(18px,8%,68px) clamp(14px,7%,58px);overflow:hidden;background:var(--panel)}
+.loading-skeleton{width:min(100%,680px);display:flex;flex-direction:column;gap:15px;opacity:.8}
+.loading-skeleton>*{display:block;background:color-mix(in srgb,var(--ink) 7%,var(--panel));border-radius:8px;animation:skeleton-breathe 1.35s ease-in-out infinite}
+.loading-skeleton span{height:12px;width:74%}.loading-skeleton span:first-child{height:24px;width:42%;margin-bottom:9px}
+.loading-skeleton span:nth-child(3){width:57%}.loading-skeleton div{height:clamp(68px,20vh,176px);margin:6px 0}
+.loading-skeleton span:last-child{width:57%}
+@keyframes skeleton-breathe{0%,100%{opacity:.65}50%{opacity:1}}
+@media(prefers-reduced-motion:reduce){.loading-skeleton>*{animation:none!important}}
+
+.native-overlay-root[data-mode="mru"]:focus{outline:none}

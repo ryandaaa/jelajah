@@ -180,3 +180,29 @@ if(typeof process!=='undefined'&&process.type==='renderer'&&window.top===window)
  const {ipcRenderer}=require('electron');let reported=false;
  for(const kind of ['input','change'])window.addEventListener(kind,e=>{if(reported||!e.isTrusted||!e.target?.closest?.('input,textarea,select,[contenteditable]'))return;reported=true;ipcRenderer.send('jelajah:dirty-page')},{capture:true,passive:true});
 }
+
+// Electron 45 on Linux accepts page-side persistent notification calls but
+// does not deliver them to the OS. Match only the page-side call, never
+// pretend to implement a Push service or a service worker notification event.
+if(typeof process!=='undefined'&&process.type==='renderer'&&process.platform==='linux'&&process.versions?.electron?.startsWith('45.')&&window.top===window&&location.protocol==='https:'){
+ const {contextBridge,ipcRenderer}=require('electron');
+ try{
+  contextBridge.exposeInMainWorld('__jelajahNotificationCompat',{
+   permission:()=>ipcRenderer.sendSync('jelajah:notification-permission'),
+   show:(title,body,tag,silent)=>ipcRenderer.invoke('jelajah:page-notification',{title,body,tag,silent})
+  });
+  contextBridge.executeInMainWorld({func:()=>{
+   // Electron's boolean check otherwise reports Ask as denied, so
+   // a site that tests permission === 'default' never offers its opt-in.
+   const permission=Object.getOwnPropertyDescriptor(Notification,'permission');
+   if(permission?.configurable)Object.defineProperty(Notification,'permission',{...permission,get:()=>window.__jelajahNotificationCompat.permission()});
+   const proto=window.ServiceWorkerRegistration?.prototype,original=proto&&Object.getOwnPropertyDescriptor(proto,'showNotification');
+   if(!original?.configurable||typeof original.value!=='function')return;
+   Object.defineProperty(proto,'showNotification',{...original,value:async function(title,options={}){
+    if(!(this instanceof ServiceWorkerRegistration)||!this.active||Notification.permission!=='granted')return Reflect.apply(original.value,this,arguments);
+    const result=await window.__jelajahNotificationCompat.show(String(title).slice(0,180),String(options?.body||'').slice(0,1200),String(options?.tag||'').slice(0,100),options?.silent===true);
+    if(!result?.ok)throw new DOMException('Desktop notification unavailable or blocked','NotAllowedError');
+   }});
+  }});
+ }catch{}
+}

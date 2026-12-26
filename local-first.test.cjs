@@ -37,3 +37,10 @@ test('filter updater checks official URLs, size, syntax and checksum',async()=>{
  assert.deepEqual(seen,filter.URLS);assert.equal(b.lists.length,2);await assert.rejects(filter.fetchBundle(async()=>new Response('<html>broken</html>')),/Invalid/);
  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'jelajah-filter-test-'));try{const f=path.join(dir,'cache');fs.writeFileSync(f,JSON.stringify(b));assert.equal(filter.read(f).sha256,b.sha256);fs.writeFileSync(f,JSON.stringify({...b,sha256:'broken'}));assert.equal(filter.read(f),null)}finally{fs.rmSync(dir,{recursive:true,force:true})}
 });
+
+test('default website zoom is saved locally and inherited zoom survives workspace export',()=>{
+ const s=state();s.defaultPageZoom=1.25;s.tabs[1].zoom=null;
+ assert.equal(session.sanitizeState(s).defaultPageZoom,1.25);
+ const exported=session.exportWorkspaces(s);assert.equal(exported.spaces[0].tabs[0].zoom,1.25);assert.equal(exported.spaces[0].tabs[1].zoom,null);
+ const restored=session.importWorkspaces(exported);assert.equal(restored.spaces[0].tabs[1].zoom,null);
+});

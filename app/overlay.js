@@ -29,7 +29,7 @@ document.addEventListener('click',e=>{if(Date.now()<sidebarDragSuppressUntil&&e.
 
 window.jelajahOverlay.onRender(spec=>{
  const same=mode===spec.mode&&!spec.fresh;mode=spec.mode;if(mode!=='sidebar'||!same)sidebarDrag=null;completionHosts=spec.completionHosts||[];const z=Number(spec.uiScale)||1;document.documentElement.style.zoom=String(z);document.documentElement.style.setProperty('--interface-scale',String(z));width=spec.width;document.documentElement.dataset.theme=spec.theme;document.documentElement.dataset.wash=spec.wash||'lavender';
- root.dataset.mode=mode;root.dataset.fresh=String(!!spec.fresh);root.style.setProperty('--overlay-width',(spec.width/z)+'px');root.style.height=(spec.height/z)+'px';root.style.setProperty('--canvas-width',((spec.canvasWidth||spec.width)/z)+'px');root.style.setProperty('--canvas-height',((spec.canvasHeight||spec.height)/z)+'px');
+ root.dataset.mode=mode;if(mode==='mru'){root.tabIndex=-1;root.focus({preventScroll:true})}else root.removeAttribute('tabindex');root.dataset.fresh=String(!!spec.fresh);root.style.setProperty('--overlay-width',(spec.width/z)+'px');root.style.height=(spec.height/z)+'px';root.style.setProperty('--canvas-width',((spec.canvasWidth||spec.width)/z)+'px');root.style.setProperty('--canvas-height',((spec.canvasHeight||spec.height)/z)+'px');
  // Preserve an address or workspace input during a refresh from navigation.
  const focusedSite=document.activeElement?.dataset?.siteToggle;
  let focused=document.activeElement?.matches('input')?{id:document.activeElement.id,value:document.activeElement.value,start:document.activeElement.selectionStart,end:document.activeElement.selectionEnd,direction:document.activeElement.selectionDirection}:null;
@@ -126,7 +126,7 @@ root.addEventListener('submit',e=>{e.preventDefault();send('submit',{form:e.targ
 root.addEventListener('input',e=>{if(mode==='find'&&e.target.id==='find-query'){send('find-query',{},e.target.value);return}if(mode==='command'&&e.target.id==='command-query'){send('command-query',{},e.target.value);return}if(e.target.matches('[data-pinned-filter]')){send('pinned-input',{},e.target.value);return}if(e.target.matches('input[data-omnibox],.address input'))send('input',{},JelajahCompletion.apply(e.target,e,completionHosts))});
 root.addEventListener('focusin',e=>{if(mode==='toolbar'&&e.target.id==='auto-address')send('toolbar-focus')});
 root.addEventListener('focusout',e=>{if(mode==='toolbar'&&e.target.id==='auto-address')send('toolbar-blur')});
-root.addEventListener('keyup',e=>{if(e.key==='Control'||e.key==='Meta')send('mru-end')});
+document.addEventListener('keyup',e=>{if(e.key==='Control'||e.key==='Meta')send('mru-end')});
 root.addEventListener('keydown',e=>{if(e.key==='F11'){e.preventDefault();send('click',{action:e.shiftKey&&(e.ctrlKey||e.metaKey)?'zen':'fullscreen'});return}if((e.ctrlKey||e.metaKey)&&e.shiftKey&&e.key.toLowerCase()==='i'){e.preventDefault();send('click',{action:'devtools'});return}if(!e.repeat&&['Control','Meta'].includes(e.key))send('mru-end');if(e.altKey&&!e.ctrlKey&&!e.metaKey&&['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();send('click',{action:e.key==='ArrowLeft'?'back':'forward'});return}
  const choice=siteChoiceOpen();
  if(choice&&e.key==='Escape'){e.preventDefault();closeSiteChoice(true);return}
