@@ -71,3 +71,7 @@ other file paths cannot be requested, and HTTP(S)/file network requests are
 blocked in that viewer. File entries are sanitized out of saved session data.
 This is not a general arbitrary-file browser. Native DevTools are only opened
 on explicit user commands; production does not enable a remote debug port.
+
+## Beta 38 — experimental Web Push
+
+Opt-in regular Linux profile only. Scope-bound subscriptions, existing website notification permission and encrypted local keyring storage. The internal debugger has no exposed listener in normal launches; native notifications use the originating worker identity. The external Mozilla service receives connection and channel metadata. This is an experimental compatibility layer, not audited or full browser Push API parity. See [Web Push details](docs/WEB-PUSH.md).

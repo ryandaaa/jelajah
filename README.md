@@ -6,7 +6,7 @@
   <p>
     <a href="https://github.com/ryandaaa/jelajah/actions/workflows/build-desktop.yml"><img src="https://github.com/ryandaaa/jelajah/actions/workflows/build-desktop.yml/badge.svg" alt="Desktop builds" /></a>
     <br />
-    <sub>Beta 36 · Electron 45.8.2 · Chromium</sub>
+    <sub>Beta 38 · Electron 45.8.2 · Chromium</sub>
   </p>
   <p>
     <a href="#download"><b>Download</b></a> ·
@@ -122,6 +122,7 @@ python scripts/build-platform.py --check-only</code></pre>
 <ul>
   <li>Profile data stays local; workspace exports do not include passwords or cookies.</li>
   <li>The password vault remains experimental and Linux-only. It requires a supported unlocked OS keyring and fails closed if unavailable.</li>
+  <li>Experimental Linux Web Push is off by default, requires an unlocked OS keyring and uses Mozilla Autopush while Jelajah is running. <a href="docs/WEB-PUSH.md">Setup, protocol, privacy and limitations</a>.</li>
   <li>Chrome extensions have partial Electron compatibility; DNR and Widevine are not supported by the stock runtime.</li>
   <li>Private windows isolate local session data, but do not provide anonymity; downloads remain on disk. Automatic browser security updates and full browser sync are not implemented.</li>
   <li>This is an experimental personal browser, not independently security-audited. See <a href="SECURITY-REVIEW.md">the implementation review</a>.</li>

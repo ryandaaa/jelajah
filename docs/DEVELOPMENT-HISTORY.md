@@ -441,3 +441,7 @@ right-click repositioning are preserved.
 - A real download triggers a compact native-view toast for four seconds after it starts. The view is destroyed afterwards and avoids taking keyboard focus. Download rows display measured, smoothed decimal Mbps; paused/completed entries do not show stale transfer speed. Rates are not persisted.
 - Settings selects retain native select behavior but have deliberate leading label and trailing chevron spacing in both themes, with reserved space so labels cannot collide with the icon.
 - Verified using local native X11 fixtures with both normal and forced client window frames, real pointer input, multi-entry and same-document history, repeated menu clicks, and a paced actual 8 MiB file transfer. Physical Wayland/DE-specific feedback is still welcome.
+
+## Beta 38 — Experimental Web Push
+
+Linux-only and disabled by default. Independent Mozilla Autopush transport using built-in Node cryptography and WebSocket APIs, exact service-worker registration scope, existing notification permissions and encrypted OS-keyring-backed subscription storage. MagicBell delivered a real broadcast to the Linux notification daemon in a disposable integration test; a controlled live push also passed with the tab closed, after browser restart, and subscription revocation; the cloud keyring was replaced only in that fixture because the sandbox blocks its control socket. See [Web Push notes](WEB-PUSH.md) for limits and manual setup.
