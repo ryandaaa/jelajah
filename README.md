@@ -6,7 +6,7 @@
   <p>
     <a href="https://github.com/ryandaaa/jelajah/actions/workflows/build-desktop.yml"><img src="https://github.com/ryandaaa/jelajah/actions/workflows/build-desktop.yml/badge.svg" alt="Desktop builds" /></a>
     <br />
-    <sub>Beta 42 · Electron 45.8.2 · Chromium</sub>
+    <sub>Beta 43 · Electron 45.8.2 · Chromium</sub>
   </p>
   <p>
     <a href="#download"><b>Download</b></a> ·
@@ -87,7 +87,7 @@
 <p>From Beta 41, successful main-branch builds include GitHub-backed signed build provenance for the individual packages and SHA-256 manifests. Use a recent <a href="https://cli.github.com/">GitHub CLI</a> and verify the actual downloaded file, not just its ZIP container:</p>
 
 ```sh
-gh attestation verify './jelajah_0.1.0~beta42_amd64.deb' \
+gh attestation verify './jelajah_0.1.0~beta43_amd64.deb' \
   --repo ryandaaa/jelajah \
   --signer-workflow ryandaaa/jelajah/.github/workflows/build-desktop.yml \
   --source-ref refs/heads/main --deny-self-hosted-runners

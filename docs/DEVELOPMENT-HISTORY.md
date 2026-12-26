@@ -476,3 +476,11 @@ entries are validated. 638 synthetic valid round trips cover the previous
   source picker for modern getDisplayMedia. PipeWire/portal support is
   OS-dependent. Video-only modern picker; legacy capture permission warns
   that legacy APIs may start a selected capture directly.
+
+
+## Beta 43 — native tab zoom at navigation
+
+- Supply the selected website zoom with the view creation/navigation request, rather than sending a second asynchronous IPC after the load has started.
+- Electron 45 isolated zoom mode keeps the factor per WebContents, including cross-origin navigation, reload, redirects, and different zoom settings in same-origin tabs or Dwindle panes. Apply the stored factor before exposing newly loaded views, with guarded navigation/document-ready checks.
+- Default website zoom remains independent of built-in page/interface scale and explicit tab overrides; Ctrl+0 restores the configured default. A newly resumed native view retains its tab zoom.
+- Regression: `zoom-native-test.py` opens actual local guest pages in Electron. Beta 42 reproduced 100% on first navigation with 150% selected. Checks below cover loaded pages, not an invariant about the very first inline script before Chromium commits zoom.
