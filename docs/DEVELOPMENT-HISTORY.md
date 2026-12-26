@@ -418,3 +418,8 @@ right-click repositioning are preserved.
 - Linux Wayland uses Electron Window Controls Overlay with a 32-DIP title strip. Live light/dark changes update the controls. If the overlay is unavailable, trusted chrome supplies a Close window action. Explicit X11 and other OSes retain native frames. Fullscreen hides the strip; overlays and WebContentsViews respect its boundary.
 - Native X11 forced-client-frame regression verified actual close button, light/dark, 100/110/125/150% UI scaling, command overlay, fullscreen, and ordinary X11 geometry. A real Fedora Wayland compositor remains unverified until owner testing.
 - DEB, RPM and AppImage continue using the identical verified Linux payload.
+
+## Beta 34 — Guest-page click hotfix
+
+- Native window drag remains exclusive to trusted Jelajah chrome. Ordinary web views receive a narrowly scoped user-origin CSS override of Electron's app-region property, so desktop-app CSS shipped by a site cannot accidentally turn its normal header controls into a window drag handle. This is separate from HTML drag-and-drop and does not alter layout.
+- Reported by the owner on Fedora Wayland with ChatGPT's header; reproduced using real pointer input against a local fixture and a forced client frame on X11. The original header lost clicks at each interface scale, while controls outside it remained clickable. The fix restores those interactions. Real ChatGPT account and Fedora Wayland final validation remain with the owner.

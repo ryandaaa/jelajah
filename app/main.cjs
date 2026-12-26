@@ -212,6 +212,10 @@ function findInTab(id,text,token,forward=true,repeat=false){
 }
 function createView(id,localView=false){const view=new WebContentsView({webPreferences:{session:localView?fileSession:ses,preload:path.join(__dirname,'youtube-guard.cjs'),nodeIntegration:false,contextIsolation:true,sandbox:true,webSecurity:true,webviewTag:false,allowRunningInsecureContent:false}});
  const wc=view.webContents;let tab={view,localView,pending:false,requested:null,favicon:null,faviconGeneration:0,defaultUA:wc.getUserAgent(),lastActive:Date.now(),pinned:false,dirty:false,suspending:false};views.set(id,tab);win.contentView.addChildView(view);raiseChromeLayers();view.setVisible(false);try{view.setBorderRadius(0)}catch{}
+ // Only trusted Jelajah chrome may define native window drag regions. A guest
+ // site can incidentally ship Electron desktop CSS (e.g. ChatGPT's header).
+ // User-origin CSS wins over author !important without affecting web drag/drop.
+ wc.on('dom-ready',()=>{if(tabContents(id,tab))wc.insertCSS('* { app-region: none !important; -webkit-app-region: none !important; }',{cssOrigin:'user'}).catch(()=>{})});
  wc.on('will-navigate',(event,url)=>{const dest=event.url||url;if(tab.localView){const allowed=localFiles.get(tab.localToken)?.url;if(dest===allowed||dest==='about:blank')return;event.preventDefault();const external=validURL(dest);if(external)notify('new-tab',{url:external});return}if(!validURL(dest,true)&&dest!=='about:blank')event.preventDefault()});
  wc.setWindowOpenHandler(details=>{let url=validURL(details.url,true);if(url)notify('new-tab',{url});return {action:'deny'}});
  wc.on('page-favicon-updated',(_e,urls)=>{refreshFavicon(id,tab,wc,urls).catch(()=>{})});
