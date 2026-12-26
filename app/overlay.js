@@ -35,8 +35,10 @@ window.jelajahOverlay.onRender(spec=>{
  let focused=document.activeElement?.matches('input')?{id:document.activeElement.id,value:document.activeElement.value,start:document.activeElement.selectionStart,end:document.activeElement.selectionEnd,direction:document.activeElement.selectionDirection}:null;
  // Keep the actual list node alive: character input must not restart its
  // entrance animation or flash a blank native surface.
- const prior=mode==='suggestions'&&same?root.querySelector('.suggestion-list'):null;
- if(mode==='find'&&same){const template=document.createElement('template');template.innerHTML=spec.html;const count=root.querySelector('.find-count'),incoming=template.content.querySelector('.find-count');if(count&&incoming){count.textContent=incoming.textContent;for(const action of ['find-prev','find-next']){const a=root.querySelector('[data-action='+action+']'),b=template.content.querySelector('[data-action='+action+']');if(a&&b)a.disabled=b.disabled}}else root.innerHTML=spec.html}
+ const prior=mode==='suggestions'&&same?root.querySelector('.suggestion-list'):null;const priorHoverMenu=mode==='sidebar'&&same?root.querySelector('.hover-menu'):null;
+ const oldMenu=mode==='menu'&&same?root.querySelector('.menu-panel'):null;
+ if(oldMenu){const template=document.createElement('template');template.innerHTML=spec.html;const next=template.content.querySelector('.menu-panel');if(next&&oldMenu.innerHTML!==next.innerHTML){const y=oldMenu.scrollTop;oldMenu.replaceChildren(...next.childNodes);oldMenu.scrollTop=y}}
+ else if(mode==='find'&&same){const template=document.createElement('template');template.innerHTML=spec.html;const count=root.querySelector('.find-count'),incoming=template.content.querySelector('.find-count');if(count&&incoming){count.textContent=incoming.textContent;for(const action of ['find-prev','find-next']){const a=root.querySelector('[data-action='+action+']'),b=template.content.querySelector('[data-action='+action+']');if(a&&b)a.disabled=b.disabled}}else root.innerHTML=spec.html}
  else if(mode==='command'&&same){const template=document.createElement('template');template.innerHTML=spec.html;const list=root.querySelector('.command-results'),incoming=template.content.querySelector('.command-results');if(list&&incoming){list.replaceChildren(...incoming.childNodes);list.querySelector('.selected')?.scrollIntoView({block:'nearest'})}else root.innerHTML=spec.html}
  else if(prior){let template=document.createElement('template');template.innerHTML=spec.html;let y=prior.scrollTop;prior.replaceChildren(...template.content.firstElementChild.childNodes);prior.scrollTop=y}
  else if(same&&((mode==='sidebar'&&focused?.id==='hover-address')||(mode==='toolbar'&&focused?.id==='auto-address'))){
@@ -52,7 +54,7 @@ window.jelajahOverlay.onRender(spec=>{
   const list=root.querySelector('.pinned-results'),incoming=template.content.querySelector('.pinned-results');
   if(list&&incoming){list.replaceChildren(...incoming.childNodes);}
   else root.innerHTML=spec.html;
- }else {root.innerHTML=spec.html;if(mode==='sidebar'){let list=root.querySelector('.tabs-scroll');if(list){
+ }else {root.innerHTML=spec.html;if(priorHoverMenu){const next=root.querySelector('.hover-menu');if(next&&priorHoverMenu.innerHTML===next.innerHTML){const y=priorHoverMenu.scrollTop;for(const k of ['contextX','contextY']){if(next.dataset[k]!==undefined)priorHoverMenu.dataset[k]=next.dataset[k];else delete priorHoverMenu.dataset[k]}next.replaceWith(priorHoverMenu);priorHoverMenu.scrollTop=y}}if(mode==='sidebar'){let list=root.querySelector('.tabs-scroll');if(list){
    // Keep identical scroll range despite the shorter horizontal footer.
    // The fixed-height root lays out even before its native view is shown.
    const target=spec.scrollTop||0;
@@ -89,7 +91,7 @@ window.jelajahOverlay.onRender(spec=>{
  });
  if(mode==='sidebar'&&root.querySelector('.space-form input')&&spec.html.includes('space-form'))root.querySelector('.space-form input')?.focus();
 });
-root.addEventListener('contextmenu',e=>{if(mode==='toolbar'&&e.target.closest('.address')){e.preventDefault();send('address-context',{},'','',{x:e.clientX,y:e.clientY,width:0,height:0});return}if(mode!=='sidebar')return;e.preventDefault();const row=e.target.closest('.tab-row')?.querySelector('[data-tab]');send('sidebar-context',{tab:row?.dataset.tab||''},'','',{x:e.clientX,y:e.clientY,width:0,height:0})});
+root.addEventListener('contextmenu',e=>{const nav=e.target.closest('.nav-controls [data-action]');if(nav&&['sidebar','toolbar'].includes(mode)){e.preventDefault();e.stopPropagation();send('nav-history-context',{action:nav.dataset.action},'','',{x:e.clientX,y:e.clientY,width:0,height:0});return}if(e.target.closest('.menu-panel')){e.preventDefault();return}if(mode==='toolbar'&&e.target.closest('.address')){e.preventDefault();send('address-context',{},'','',{x:e.clientX,y:e.clientY,width:0,height:0});return}if(mode!=='sidebar')return;e.preventDefault();const row=e.target.closest('.tab-row')?.querySelector('[data-tab]');send('sidebar-context',{tab:row?.dataset.tab||''},'','',{x:e.clientX,y:e.clientY,width:0,height:0})});
 /* Local permission dropdown: only selection crosses the existing trusted IPC boundary. */
 function siteChoiceOpen(){return root.querySelector('.site-select-trigger[aria-expanded="true"]')}
 function closeSiteChoice(restore=false){const trigger=siteChoiceOpen();if(!trigger)return;trigger.setAttribute('aria-expanded','false');const list=trigger.nextElementSibling;if(list)list.hidden=true;if(restore)trigger.focus({preventScroll:true})}

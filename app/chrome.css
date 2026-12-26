@@ -787,3 +787,23 @@ html.native-overlay-document{background:transparent!important}
 @media(prefers-reduced-motion:reduce){.loading-skeleton>*{animation:none!important}}
 
 .native-overlay-root[data-mode="mru"]:focus{outline:none}
+
+/* Beta 36: compact navigation remains available with the rail folded. */
+.chrome-collapsed .web-toolbar .toolbar-navigation,.native-overlay-root[data-mode="toolbar"] .toolbar-navigation{display:flex}
+.web-toolbar .toolbar-navigation{flex:none;align-items:center;gap:3px;margin-right:3px}
+.navigation-history-menu{display:flex;flex-direction:column;gap:1px;min-width:0}
+.navigation-history-row{min-height:43px!important;gap:9px!important}
+.navigation-history-icon{width:18px;height:18px;display:grid;place-items:center;flex:none}
+.navigation-history-icon img,.navigation-history-icon svg{width:17px;height:17px;object-fit:contain}
+.navigation-history-label{min-width:0;display:flex;flex-direction:column;gap:3px;flex:1;overflow:hidden}
+.navigation-history-label strong,.navigation-history-label small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.navigation-history-label strong{font-size:12px;font-weight:500}.navigation-history-label small{font-size:10px;color:var(--muted)}
+/* Retargeting or refreshing a live menu is not a second entrance. */
+.native-overlay-root[data-mode="menu"][data-fresh="false"] .menu-panel{animation:none}
+.native-overlay-root[data-mode="sidebar"][data-fresh="false"] .hover-menu{animation:none}
+
+/* Native select semantics, deliberately inset visual chevron. */
+:root{--select-chevron:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23686b70' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")}
+html[data-theme=dark]{--select-chevron:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ededee' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")}
+.setting-row select:not([multiple]){appearance:none;-webkit-appearance:none;background-image:var(--select-chevron);background-repeat:no-repeat;background-size:14px 14px;background-position:right 14px center;padding-inline:14px 40px;min-width:96px}
+.site-select-trigger{padding-inline:10px}
