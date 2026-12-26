@@ -1,6 +1,6 @@
 'use strict';
 const {app,BrowserWindow,WebContentsView,session,protocol,ipcMain,dialog,clipboard,Menu,nativeTheme,webContents,net,nativeImage,safeStorage,shell:osShell,Notification}=require('electron');
-const sessionTools=require('./session-store.cjs');const localFiles=require('./local-file-tools.cjs').createRegistry();const readerTools=require('./reader-tools.cjs');const filterTools=require('./filter-updates.cjs');let sessionBackup=null,filterCacheFile=null,filterUpdatedAt=null,filterUpdating=false;const memorySaver=require('./memory-saver.cjs');let memoryTimer=null,memoryBusy=false;const sleepingTabs=new Set();const mprisBridge=require('./mpris-bridge.cjs');let mpris=null;const sitePermissions=require('./site-permissions.cjs');const downloadManager=require('./download-manager.cjs');let downloads=null;const passwordService=require('./password-service.cjs');let passwordManager=null;const mediaControls=require('./media-controls.cjs');const themeBridge=require('./native-theme.cjs');const store=require('./store.cjs');const youtube=require('./youtube-guard.cjs');const spotify=require('./spotify-compat.cjs');const whatsapp=require('./whatsapp-compat.cjs');const path=require('node:path');const fs=require('node:fs');const {pathToFileURL}=require('node:url');const crypto=require('node:crypto');
+const faviconTools=require('./favicon.cjs');const sessionTools=require('./session-store.cjs');const localFiles=require('./local-file-tools.cjs').createRegistry();const readerTools=require('./reader-tools.cjs');const filterTools=require('./filter-updates.cjs');let sessionBackup=null,filterCacheFile=null,filterUpdatedAt=null,filterUpdating=false;const memorySaver=require('./memory-saver.cjs');let memoryTimer=null,memoryBusy=false;const sleepingTabs=new Set();const mprisBridge=require('./mpris-bridge.cjs');let mpris=null;const sitePermissions=require('./site-permissions.cjs');const downloadManager=require('./download-manager.cjs');let downloads=null;const passwordService=require('./password-service.cjs');let passwordManager=null;const mediaControls=require('./media-controls.cjs');const themeBridge=require('./native-theme.cjs');const store=require('./store.cjs');const youtube=require('./youtube-guard.cjs');const spotify=require('./spotify-compat.cjs');const whatsapp=require('./whatsapp-compat.cjs');const path=require('node:path');const fs=require('node:fs');const {pathToFileURL}=require('node:url');const crypto=require('node:crypto');
 app.setName('Jelajah');app.enableSandbox();protocol.registerSchemesAsPrivileged([{scheme:'jelajah-local',privileges:{standard:true,secure:true,supportFetchAPI:true,stream:true}}]);
 const privateMode=process.argv.includes('--jelajah-private');
 const frameTools=require('./window-frame.cjs'),clientFrame=frameTools.clientFrame(process.platform,process.env,process.argv);
@@ -264,7 +264,7 @@ function findInTab(id,text,token,forward=true,repeat=false){
  try{const rid=wc.findInPage(text,{forward:forward!==false,findNext:repeat===true,matchCase:false});t.findRequest={rid,token};return true}catch{return false}
 }
 function createView(id,localView=false){const view=new WebContentsView({webPreferences:{session:localView?fileSession:ses,preload:path.join(__dirname,'youtube-guard.cjs'),nodeIntegration:false,contextIsolation:true,sandbox:true,webSecurity:true,webviewTag:false,allowRunningInsecureContent:false}});
- const wc=view.webContents;let tab={view,localView,awaitingDocument:true,pending:false,requested:null,favicon:null,faviconGeneration:0,defaultUA:wc.getUserAgent(),lastActive:Date.now(),pinned:false,dirty:false,suspending:false};views.set(id,tab);win.contentView.addChildView(view);raiseChromeLayers();view.setVisible(false);try{view.setBorderRadius(0)}catch{}
+ const wc=view.webContents;let tab={view,localView,awaitingDocument:true,pending:false,requested:null,favicon:null,faviconGeneration:0,faviconDocument:0,defaultUA:wc.getUserAgent(),lastActive:Date.now(),pinned:false,dirty:false,suspending:false};views.set(id,tab);win.contentView.addChildView(view);raiseChromeLayers();view.setVisible(false);try{view.setBorderRadius(0)}catch{}
  // Only trusted Jelajah chrome may define native window drag regions. A guest
  // site can incidentally ship Electron desktop CSS (e.g. ChatGPT's header).
  // User-origin CSS wins over author !important without affecting web drag/drop.
@@ -272,7 +272,8 @@ function createView(id,localView=false){const view=new WebContentsView({webPrefe
  wc.on('will-navigate',(event,url)=>{const dest=event.url||url;if(tab.localView){const allowed=localFiles.get(tab.localToken)?.url;if(dest===allowed||dest==='about:blank')return;event.preventDefault();const external=validURL(dest);if(external)notify('new-tab',{url:external});return}if(!validURL(dest,true)&&dest!=='about:blank')event.preventDefault()});
  wc.setWindowOpenHandler(details=>{let url=validURL(details.url,true);if(url)notify('new-tab',{url});return {action:'deny'}});
  wc.on('page-favicon-updated',(_e,urls)=>{refreshFavicon(id,tab,wc,urls).catch(()=>{})});
- wc.on('did-navigate',(_e,url)=>{if(!tabContents(id,tab))return;resetMedia(tab);tab.mediaActive=false;tab.dirty=false;publishAudio(id,tab);stopFinding(id);if(overlayModeActive==='find'&&activeId===id)notify('find-dismiss');if(validURL(url,true))setPageUserAgent(tab,url);tab.favicon=null;tab.faviconGeneration++;const reason=tab.pending?'requested':'link';tab.pending=false;tab.requested=null;stateEvent(id,reason)});
+ wc.on('dom-ready',()=>{discoverFavicon(id,tab,wc).catch(()=>{})});
+ wc.on('did-navigate',(_e,url)=>{if(!tabContents(id,tab))return;resetMedia(tab);tab.mediaActive=false;tab.dirty=false;publishAudio(id,tab);stopFinding(id);if(overlayModeActive==='find'&&activeId===id)notify('find-dismiss');if(validURL(url,true))setPageUserAgent(tab,url);tab.favicon=null;tab.faviconGeneration++;tab.faviconDocument++;tab.faviconAbort?.abort();tab.faviconCandidates=[];const reason=tab.pending?'requested':'link';tab.pending=false;tab.requested=null;stateEvent(id,reason)});
  wc.on('did-navigate-in-page',(_e,url,isMainFrame)=>{if(isMainFrame&&tabContents(id,tab)){let reason=tab.pending?'requested':'link';tab.pending=false;tab.requested=null;tab.awaitingDocument=false;updateBounds();stateEvent(id,reason)}});
  wc.on('media-started-playing',()=>{if(!tabContents(id,tab))return;tab.mediaActive=true;publishAudio(id,tab);mediaStarted(id,tab)});wc.on('media-paused',()=>{if(!tabContents(id,tab))return;tab.mediaActive=false;publishAudio(id,tab);probeMedia(id).catch(()=>{})});wc.on('audio-state-changed',()=>publishAudio(id,tab));wc.on('found-in-page',(_e,result)=>{if(tab.findRequest&&tab.findRequest.rid===result.requestId)notify('find-result',{id,token:tab.findRequest.token,matches:Number(result.matches)||0,ordinal:Number(result.activeMatchOrdinal)||0,final:!!result.finalUpdate})});wc.on('page-title-updated',()=>stateEvent(id));wc.on('did-start-loading',()=>{notify('loading',{id,loading:true});stateEvent(id)});wc.on('did-stop-loading',()=>{if(tabContents(id,tab)&&!tab.pending&&!tab.failed&&wc.getURL()&&wc.getURL()!=='about:blank'){tab.awaitingDocument=false;updateBounds()}notify('loading',{id,loading:false});stateEvent(id)});
  wc.on('did-fail-load',(_e,code,desc,url,isMainFrame)=>{if(isMainFrame&&code!==-3){tab.failed=true;notify('loading',{id,loading:false});tab.pending=false;tab.requested=null;updateBounds();notify('failed',{id,url,description:desc})}});
@@ -318,7 +319,7 @@ async function showTiles(spec){
  for(const {data,tab,safe} of entries){tab.pinned=data.pinned===true;if(sleepingTabs.delete(data.id))notify('tab-resumed',{id:data.id});if(data.failed===true){tab.failed=true;tab.view.setVisible(false);continue}muteTab(data.id,data.muted===true);navigateContent(data.id,tab,safe,data.direction);const z=Number(data.zoom);if(Number.isFinite(z)&&z>=.5&&z<=2.5&&tab.view.webContents.getZoomFactor()!==z)tab.view.webContents.setZoomFactor(z)}
  return true
 }
-function closeTab(id){sleepingTabs.delete(id);if(!validId(id)||!views.has(id))return false;const t=views.get(id);views.delete(id);publishMedia();if(visibleTiles?.includes(id)){visibleTiles=visibleTiles.filter(x=>x!==id);if(activeId===id)activeId=visibleTiles[0]||null;if(visibleTiles.length<2)visibleTiles=null}else if(activeId===id)activeId=null;try{win?.contentView.removeChildView(t.view);liveContents(t.view)?.close()}catch{}updateBounds();return true}
+function closeTab(id){sleepingTabs.delete(id);if(!validId(id)||!views.has(id))return false;const t=views.get(id);t.faviconAbort?.abort();views.delete(id);publishMedia();if(visibleTiles?.includes(id)){visibleTiles=visibleTiles.filter(x=>x!==id);if(activeId===id)activeId=visibleTiles[0]||null;if(visibleTiles.length<2)visibleTiles=null}else if(activeId===id)activeId=null;try{win?.contentView.removeChildView(t.view);liveContents(t.view)?.close()}catch{}updateBounds();return true}
 // Bulk actions are explicit and conservative; keep pinned, dirty, downloading
 // and playing tabs, and honor renderer beforeunload rather than forcing close.
 async function bulkCloseTabs(ids,mode){
@@ -395,7 +396,7 @@ async function sweepMemory(force=false,onlyId=null){
   try{safe=await Promise.race([wc.executeJavaScriptInIsolatedWorld(1010,[{code:memorySaver.source}],false),new Promise(resolve=>{timer=setTimeout(()=>resolve(false),800)})])}catch{}finally{clearTimeout(timer)}
   if(!safe||views.get(id)!==t||wc.isDestroyed()||url!==wc.getURL()||!memoryEligible(id,t,force))continue;
   t.suspending=true;wc.once('will-prevent-unload',()=>{t.suspending=false;t.dirty=true});
-  wc.once('destroyed',()=>{if(shuttingDown||views.get(id)!==t)return;try{win?.contentView.removeChildView(t.view)}catch{}views.delete(id);if(activeId===id){const fresh=createView(id);fresh.pinned=t.pinned;navigateContent(id,fresh,url);updateBounds()}else{sleepingTabs.add(id);notify('tab-suspended',{id})}notify('memory-status',memoryInfo())});
+  wc.once('destroyed',()=>{t.faviconAbort?.abort();if(shuttingDown||views.get(id)!==t)return;try{win?.contentView.removeChildView(t.view)}catch{}views.delete(id);if(activeId===id){const fresh=createView(id);fresh.pinned=t.pinned;navigateContent(id,fresh,url);updateBounds()}else{sleepingTabs.add(id);notify('tab-suspended',{id})}notify('memory-status',memoryInfo())});
   try{wc.close({waitForBeforeUnload:true})}catch{t.suspending=false;t.dirty=true}
   setTimeout(()=>{if(views.get(id)===t&&t.suspending){t.suspending=false;t.dirty=true}},1500).unref();
  }}finally{memoryBusy=false}
@@ -481,27 +482,38 @@ function setSessionPolicies(){
  });
 
 }
-// A favicon is fetched only from the same origin as the current page, without credentials.
+// Inspect declared icon links in an isolated guest world; no page data is
+// sent to a favicon service. Chromium updates are still the primary source.
+async function discoverFavicon(id,t,wc){
+ if(!tabContents(id,t)||t.localView)return;
+ const generation=t.faviconDocument,url=wc.getURL();
+ if(!/^https?:/.test(url))return;
+ const links=await wc.executeJavaScriptInIsolatedWorld(1001,[{code:`Array.from(document.querySelectorAll('link[rel]')).filter(e=>e.rel.toLowerCase().split(/\\s+/).some(r=>r==='icon'||r==='apple-touch-icon'||r==='apple-touch-icon-precomposed')).slice(0,12).map(e=>e.href).filter(x=>x.length<=280000)`}]);
+ if(tabContents(id,t)&&wc.getURL()===url&&!t.favicon&&generation===t.faviconDocument)await refreshFavicon(id,t,wc,links)
+}
 async function refreshFavicon(id,t,wc,urls){
- const seq=++t.faviconGeneration;let url=wc.getURL();let origin;try{origin=new URL(url).origin}catch{return}
- for(let raw of (Array.isArray(urls)?urls:[]).slice(0,5)){
+ if(!tabContents(id,t)||t.localView)return;
+ const url=wc.getURL(),origin=(()=>{try{return new URL(url).origin}catch{return ''}})();
+ if(!/^https?:/.test(url))return;
+ // New candidates win over the fallback; cancel the superseded request.
+ const declared=[...(Array.isArray(urls)?urls:[]),...(t.faviconCandidates||[])];
+ const candidates=faviconTools.candidates(url,declared);
+ if(!candidates.length)return;
+ if(t.favicon&&candidates.every(x=>t.faviconCandidates?.includes(x)))return;
+ t.faviconCandidates=candidates;t.faviconAbort?.abort();
+ const abort=new AbortController();t.faviconAbort=abort;const seq=++t.faviconGeneration;
+ const alive=()=>{try{return tabContents(id,t)&&seq===t.faviconGeneration&&new URL(wc.getURL()).origin===origin&&!abort.signal.aborted}catch{return false}};
+ for(const raw of candidates){
+  if(!alive())return;
   try{
-   let buf,mime;
-   if(/^data:image\/(png|jpeg|webp|gif|x-icon);base64,/i.test(raw)&&raw.length<260000){mime=raw.slice(5,raw.indexOf(';'));buf=Buffer.from(raw.split(',')[1],'base64')}
-   else{
-    let u=new URL(raw);if(!['http:','https:'].includes(u.protocol)||u.origin!==origin||u.username||u.password)continue;
-    let resp=await ses.fetch(u.href,{credentials:'omit',redirect:'error',signal:AbortSignal.timeout(3500)});if(!resp.ok)continue;
-    mime=(resp.headers.get('content-type')||'').split(';')[0].toLowerCase();if(Number(resp.headers.get('content-length'))>200000)continue;
-    let parts=[],size=0;for await(const c of resp.body){size+=c.length;if(size>200000)throw Error('favicon too large');parts.push(Buffer.from(c))}
-    buf=Buffer.concat(parts,size)
-   }
-   if(!buf||buf.length>200000)continue;
-   let img=nativeImage.createFromBuffer(buf),data;
-   if(!img.isEmpty()&&img.getSize().width<=1024&&img.getSize().height<=1024)data=img.resize({width:24,height:24,quality:'good'}).toDataURL();
-   else if(buf.length<=32000&&buf.length>=4&&buf[0]===0&&buf[1]===0&&buf[2]===1&&buf[3]===0)data='data:image/x-icon;base64,'+buf.toString('base64');
-   else continue;
-   if(seq!==t.faviconGeneration||wc.isDestroyed()||wc.getURL()!==url)return;
-   t.favicon=data;stateEvent(id,'favicon');return;
+   const data=await faviconTools.fetchIcon(raw,url,(u,o)=>wc.session.fetch(u,o),AbortSignal.any([abort.signal,AbortSignal.timeout(3500)]));
+   if(!data||!alive())continue;
+   // Decode in the trusted, sandboxed Chromium shell as an image (never
+   // insert raw SVG markup). It has a data-only image CSP and no network.
+   const shell=win?.webContents;if(!shell||shell.isDestroyed()||shell.getURL()!==trustedURL)return;
+   const png=await shell.executeJavaScript(`(async()=>{const i=new Image();i.src=${JSON.stringify(data)};try{await i.decode()}catch{return null}if(!i.naturalWidth||!i.naturalHeight||i.naturalWidth>4096||i.naturalHeight>4096)return null;const c=document.createElement('canvas');c.width=c.height=24;const scale=24/Math.max(i.naturalWidth,i.naturalHeight),w=i.naturalWidth*scale,h=i.naturalHeight*scale;c.getContext('2d').drawImage(i,(24-w)/2,(24-h)/2,w,h);return c.toDataURL('image/png')})()`);
+   if(!alive())return;
+   if(typeof png==='string'&&/^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(png)&&png.length<50000){t.favicon=png;stateEvent(id,'favicon');return}
   }catch{}
  }
 }
