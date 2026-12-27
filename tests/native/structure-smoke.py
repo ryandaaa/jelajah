@@ -15,7 +15,7 @@ ROOT = Path(__file__).resolve().parents[2]
 parser = argparse.ArgumentParser()
 parser.add_argument("--stage", type=Path, default=ROOT / "stage/opt/jelajah")
 parser.add_argument("--label", default="layout")
-parser.add_argument("--guest", action="store_true", help="Also exercise real loopback guests (requires a supported desktop runtime)")
+parser.add_argument("--guest", action="store_true", help="Also exercise real loopback website guests")
 parser.add_argument("--display", action="store_true", help="Use the current display rather than Ozone headless")
 args = parser.parse_args()
 STAGE = args.stage.resolve()
@@ -37,6 +37,7 @@ threading.Thread(target=server.serve_forever, daemon=True).start()
 origin = f"http://127.0.0.1:{server.server_port}"
 metrics = {}
 errors = []
+pump = None
 def wait(fn, timeout=20):
     deadline = time.monotonic() + timeout
     last = None
@@ -47,7 +48,10 @@ def wait(fn, timeout=20):
                 return value
         except Exception as exc:
             last = exc
-        time.sleep(.1)
+        if pump is None:
+            time.sleep(.1)
+        else:
+            pump()  # Dispatch CDP target events while polling for newly opened pages.
     raise AssertionError(f"condition timed out: {last}")
 with tempfile.TemporaryDirectory(prefix="jelajah-structure-smoke-") as base:
     env = dict(os.environ, HOME=base, XDG_CONFIG_HOME=base+"/config", XDG_CACHE_HOME=base+"/cache", XDG_DATA_HOME=base+"/data")
@@ -58,6 +62,13 @@ with tempfile.TemporaryDirectory(prefix="jelajah-structure-smoke-") as base:
             wait(lambda: urllib.request.urlopen("http://127.0.0.1:9445/json/version", timeout=.5).read(), 35)
             with sync_playwright() as pw:
                 browser = pw.chromium.connect_over_cdp("http://127.0.0.1:9445")
+                def dispatch_targets():
+                    pages = [p for c in browser.contexts for p in c.pages if not p.is_closed()]
+                    if pages:
+                        pages[0].wait_for_timeout(100)
+                    else:
+                        time.sleep(.1)
+                pump = dispatch_targets
                 def page(url):
                     return next((p for c in browser.contexts for p in c.pages if p.url==url), None)
                 shell = wait(lambda: next((p for c in browser.contexts for p in c.pages if p.url.endswith("chrome.html")), None))
