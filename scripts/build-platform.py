@@ -69,12 +69,12 @@ def runtime(target):
 
 def check_source():
     # Native JS tests and syntax validation are independent of desktop hardware.
-    tests = sorted(str(p) for p in ROOT.glob("*.test.cjs"))
+    tests = sorted(str(p) for p in (ROOT / "tests/unit").glob("*.test.cjs"))
     if not tests:
         raise RuntimeError("Unit tests missing")
     run("node", "--test", *tests, cwd=ROOT, timeout=90)
-    for path in sorted((ROOT / "app").iterdir()):
-        if path.suffix in {".js", ".cjs"}:
+    for path in sorted((ROOT / "app").rglob("*")):
+        if path.is_file() and "node_modules" not in path.parts and path.suffix in {".js", ".cjs"}:
             run("node", "--check", path, cwd=ROOT)
 
 def install_app(destination):

@@ -1,0 +1,9 @@
+/* Ordered trusted-shell styles. Keep cascade order when moving rules. */
+@import url("foundation.css");
+@import url("shell-and-canvas.css");
+@import url("local-pages.css");
+@import url("panes-and-sidebar.css");
+@import url("toolbar-and-overlays.css");
+@import url("utility-pages.css");
+@import url("navigation-and-reader.css");
+@import url("private-and-window-modes.css");

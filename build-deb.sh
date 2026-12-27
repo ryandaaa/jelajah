@@ -18,7 +18,7 @@ mkdir -p "$stage/opt/jelajah"
 unzip -q ".build/$runtime" -d "$stage/opt/jelajah"
 mkdir -p "$stage/opt/jelajah/resources/app"
 cp -a app/. "$stage/opt/jelajah/resources/app/"
-(cd "$stage/opt/jelajah/resources/app" && npm ci --omit=dev --ignore-scripts && for f in *.js *.cjs; do node --check "$f"; done)
+(cd "$stage/opt/jelajah/resources/app" && npm ci --omit=dev --ignore-scripts && while IFS= read -r -d '' f; do node --check "$f" || exit 1; done < <(find . -type d -name node_modules -prune -o -type f \( -name '*.js' -o -name '*.cjs' \) -print0))
 chmod 4755 "$stage/opt/jelajah/chrome-sandbox"
 chmod 755 "$stage/usr/bin/jelajah"
 size="$(du -sk "$stage" | cut -f1)"

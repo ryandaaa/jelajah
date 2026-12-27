@@ -1,5 +1,7 @@
 # Jelajah
 
+> Historical test paths below refer to the named beta revisions. For the current directory layout and commands, see [SOURCE-LAYOUT.md](SOURCE-LAYOUT.md).
+
 A local-first, experimental Chromium-based desktop browser for Linux, with
 an Arc-inspired sidebar, Dwindle-style split panes, local workspaces, themes,
 bookmarks, history, downloads, and network filtering. No cloud accounts,

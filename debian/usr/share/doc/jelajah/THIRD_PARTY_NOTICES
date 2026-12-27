@@ -18,5 +18,5 @@ EasyList and EasyPrivacy are unchanged snapshots by The EasyList authors
 https://creativecommons.org/licenses/by-sa/3.0/
 Lucide Static 1.96.0: https://lucide.dev/license
 The selected glyphs retain upstream ISC/MIT license; see
-/opt/jelajah/resources/app/LUCIDE-LICENSE.txt.
-The Onest font license is in /opt/jelajah/resources/app/ONEST-OFL.txt.
+/opt/jelajah/resources/app/renderer/shared/LUCIDE-LICENSE.txt.
+The Onest font license is in /opt/jelajah/resources/app/assets/fonts/ONEST-OFL.txt.

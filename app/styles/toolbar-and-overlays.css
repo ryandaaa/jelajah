@@ -1,0 +1,106 @@
+/* Beta 15 — browser controls belong to the main panel; sidebar is tabs only. */
+.web-toolbar,.chrome-collapsed .web-toolbar{
+ display:flex;align-items:center;gap:8px;padding:5px 8px;
+ min-height:50px;height:50px;flex:0 0 50px;border-bottom:1px solid var(--line);
+ background:var(--wash-flat,var(--shell));position:relative;
+}
+.web-toolbar .address,.chrome-collapsed .web-toolbar .address{
+ display:flex;flex:1;min-width:0;visibility:visible;pointer-events:auto;
+}
+.shell.toolbar-autohide>.workspace .web-toolbar{display:none}
+.shell>.sidebar .sidebar-top,.native-overlay-root[data-mode="sidebar"] .sidebar-top{
+ justify-content:flex-start;padding-left:1.5px;
+}
+.pinned-region{position:relative;flex:0 0 38px;height:38px;min-width:0;z-index:50}
+.pinned-trigger{height:38px;width:100%;display:flex;align-items:center;gap:9px;text-align:left;padding:0 9px;border-radius:8px;color:var(--muted);font-size:12px}
+.pinned-trigger strong{flex:1;font-weight:550;min-width:0}
+.pinned-trigger .tab-icon{flex:none}
+.pinned-trigger>svg{width:14px;height:14px}
+.pinned-trigger.active{background:var(--hover);color:var(--ink)}
+.pinned-trigger:hover{background:var(--hover)}
+.chrome-collapsed>.sidebar .pinned-trigger{justify-content:flex-start;padding:0 9px}
+.chrome-collapsed>.sidebar .pinned-trigger strong,.chrome-collapsed>.sidebar .pinned-trigger>svg{display:none}
+.pinned-popover{position:absolute;top:43px;left:0;right:0;background:var(--panel);border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 24px #0002;padding:6px;z-index:65;display:flex;flex-direction:column;gap:5px}
+.pinned-search{display:flex;align-items:center;gap:6px;background:var(--hover);padding:7px;border-radius:7px;min-width:0}
+.pinned-search svg{width:15px;height:15px;color:var(--muted)}
+.pinned-search input{background:transparent;border:0;outline:0;min-width:0;flex:1;font-size:12px}
+.pinned-results{max-height:260px;overflow:auto;scrollbar-width:thin;scrollbar-color:var(--hover) transparent;display:flex;flex-direction:column}
+.pinned-row{display:flex;align-items:center;min-height:36px;min-width:0;border-radius:7px;position:relative;padding:3px 0}
+.pinned-row.active{background:var(--hover)}
+.pinned-row:hover:not(.active){background:var(--hover)}
+.pinned-row .tab-select{min-width:0;flex:1;padding-right:5px}
+.pinned-row .row-action{flex:0 0 28px;min-inline-size:28px;opacity:.8}
+.pinned-empty{padding:14px 8px;color:var(--muted);font-size:12px;text-align:center}
+.toolbar-auto-toggle[aria-pressed=true]{background:var(--hover)}
+.toolbar-auto-toggle[aria-pressed=true] svg{fill:color-mix(in srgb,var(--ink) 18%,transparent)}
+.native-overlay-root[data-mode="toolbar"]{background:transparent;overflow:visible;border-radius:0}
+.native-overlay-root[data-mode="toolbar"] .auto-web-toolbar{height:50px;width:100%;border-radius:12px 0 0 0}
+.native-overlay-root[data-mode="toolbar"] .suggestion-list{position:absolute;top:calc(100% + 5px);left:0;right:auto;width:min(100%,580px);max-height:280px}
+
+.native-overlay-root[data-mode="toolbar"][data-fresh="true"] .auto-web-toolbar{animation:auto-toolbar-enter 145ms cubic-bezier(.2,.75,.25,1) both;transform-origin:top center}
+@keyframes auto-toolbar-enter{from{opacity:.5;transform:translateY(-5px)}to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){.native-overlay-root[data-mode="toolbar"] .auto-web-toolbar{animation:none!important}}
+
+/* Beta 16: an unobtrusive, pointer-reactive background on New Tab alone. */
+.home-bento{position:relative;isolation:isolate}
+.home-dot-grid{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+.home-bento>.home-layout{position:relative;z-index:1}
+.pinned-trigger .tab-icon svg{width:18px;height:18px;stroke-width:2.05;overflow:visible}
+
+/* Beta 17: context-only media controls and a docked right-hand command card. */
+.media-dock:empty,.native-theme-status:empty{display:none}
+.media-dock{flex:none;margin:0 1px 7px}
+.mini-player{display:flex;flex-direction:column;gap:3px;padding:9px 8px 5px;border-radius:10px;background:color-mix(in srgb,var(--panel) 72%,transparent)}
+.mini-track{display:flex;min-width:0;align-items:center;gap:8px;text-align:left;width:100%;border-radius:6px;padding:2px}
+.mini-art{width:34px;height:34px;flex:none;border-radius:6px;display:grid;place-items:center;overflow:hidden;background:transparent;color:var(--muted)}
+.mini-art img{width:100%;height:100%;object-fit:cover}.mini-art svg{width:19px;height:19px}
+.mini-track-text{min-width:0;display:flex;flex-direction:column;gap:3px}.mini-track-text strong,.mini-track-text small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mini-track-text strong{font-size:12px;font-weight:550}.mini-track-text small{font-size:10px;color:var(--muted)}
+.mini-controls{display:flex;align-items:center;justify-content:center;gap:7px}.mini-controls .ico{width:31px;height:28px}.mini-controls svg{width:15px;height:15px}.mini-controls .ico:disabled{opacity:.3}
+.chrome-collapsed>.sidebar .media-dock{margin:0 0 7px}.media-rail{width:36px;height:36px}
+.native-overlay-root[data-mode="command"]{background:transparent;overflow:hidden;border-radius:0;height:100%}
+.command-card{width:100%;height:100%;background:var(--panel);border-radius:14px 0 0 14px;display:flex;flex-direction:column;padding:17px 14px;box-shadow:inset 1px 0 var(--line);overflow:hidden}
+.command-top{display:flex;gap:8px;align-items:center;margin-bottom:16px}.command-top>.ico{flex:none;width:32px;height:36px}
+.command-input-wrap{display:flex;align-items:center;gap:9px;flex:1;min-width:0;background:var(--shell);border-radius:10px;padding:10px 12px}
+.command-input-wrap svg{width:17px;height:17px;color:var(--muted);flex:none}.command-input-wrap input{background:transparent;border:0;outline:0;flex:1;min-width:0;font-size:13px}
+.command-input-wrap:focus-within{outline:1px solid var(--line)}
+.command-results{overflow:auto;scrollbar-width:thin;scrollbar-color:var(--hover) transparent;min-height:0;flex:1}
+.command-heading{font-size:11px;font-weight:550;color:var(--muted);margin:15px 8px 5px}.command-heading:first-child{margin-top:0}
+.command-row{width:100%;display:flex;gap:9px;align-items:center;padding:9px 8px;border-radius:7px;min-height:44px;text-align:left}.command-row.selected,.command-row:hover{background:var(--hover)}
+.command-copy{min-width:0;display:flex;flex-direction:column;gap:3px;flex:1}.command-copy strong,.command-copy small{white-space:nowrap;text-overflow:ellipsis;overflow:hidden;display:block}.command-copy strong{font-size:13px;font-weight:500}.command-copy small{font-size:11px;color:var(--muted)}
+.native-overlay-root[data-mode="command"][data-fresh="true"] .command-card{animation:command-enter 165ms cubic-bezier(.2,.75,.25,1) both}
+@keyframes command-enter{from{transform:translateX(26px);opacity:.5}to{transform:translateX(0);opacity:1}}
+@media(prefers-reduced-motion:reduce){.command-card{animation:none!important}}
+
+/* Beta 18 — Gotion-style right inset. The palette is the revealed canvas
+   behind the main card, rather than a white rounded card in front.
+   Mirrored 12px corner cutouts preserve the real native webview bounds. */
+.native-overlay-root[data-mode="command"]{
+ border:0;outline:0;box-shadow:none;border-radius:0;
+ background:var(--wash);background-size:var(--canvas-width,100vw) var(--canvas-height,100vh);background-position:right top;
+ mask-image:linear-gradient(#000,#000),radial-gradient(circle at 0 12px,transparent 11.5px,#000 12.5px),radial-gradient(circle at 0 0,transparent 11.5px,#000 12.5px);
+ mask-size:calc(100% - 12px) 100%,12px 12px,12px 12px;
+ mask-position:right top,left top,left bottom;mask-repeat:no-repeat;
+}
+.native-overlay-root[data-mode="command"] .command-card{
+ margin-left:12px;width:calc(100% - 12px);background:transparent;border-radius:0;box-shadow:none;padding:17px 24px 17px 22px;
+}
+.native-overlay-root[data-mode="command"] .command-input-wrap{background:color-mix(in srgb,var(--panel) 78%,transparent);border:0}
+.native-overlay-root[data-mode="command"] .command-row.selected,.native-overlay-root[data-mode="command"] .command-row:hover{background:color-mix(in srgb,var(--ink) 11%,transparent)}
+.native-overlay-root[data-mode="command"][data-fresh="true"] .command-card{animation:none}
+.native-overlay-root[data-mode="command"][data-fresh="true"]{animation:command-canvas-enter 165ms cubic-bezier(.2,.75,.25,1) both}
+@keyframes command-canvas-enter{from{transform:translateX(28px)}to{transform:translateX(0)}}
+@media(prefers-reduced-motion:reduce){.native-overlay-root[data-mode="command"]{animation:none!important}}
+
+/* Beta 19 scales only trusted browser chrome; native external sites keep their
+   separate WebContents zoom. The shell height compensates for CSS zoom. */
+:root{--interface-scale:1;--ghost-gap:calc(1px / var(--interface-scale))}
+.shell{height:calc(100dvh / var(--interface-scale));max-height:calc(100dvh / var(--interface-scale))}
+.interface-scales{display:flex;flex-wrap:wrap;gap:5px;margin:8px 0 16px}
+.interface-scales button{padding:8px 11px;border-radius:6px;font-size:12px;background:var(--shell)}
+.interface-scales button[aria-pressed=true]{background:var(--ink);color:var(--panel)}
+.menu-shortcut{margin-left:auto;white-space:nowrap;font-size:9px;color:var(--muted);font-family:inherit;font-weight:400}
+.sidebar-context-marker{display:none}
+.native-overlay-root[data-mode="menu"] .menu-panel{max-height:100%;overflow:auto}
+.native-overlay-root[data-mode="command"][data-fresh="true"]{animation:none!important}
+.tile-node.axis-x{grid-template-columns:minmax(0,calc(var(--split-ratio)*(100% - var(--ghost-gap)))) var(--ghost-gap) minmax(0,1fr)}
+.tile-node.axis-y{grid-template-rows:minmax(0,calc(var(--split-ratio)*(100% - var(--ghost-gap)))) var(--ghost-gap) minmax(0,1fr)}

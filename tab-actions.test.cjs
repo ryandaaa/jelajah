@@ -1,7 +1,0 @@
-'use strict';
-const {test}=require('node:test'),assert=require('node:assert/strict'),T=require('./app/tab-actions.js');
-const tab=(id,space='Personal',url='https://example.com/',pinned=false)=>({id,space,pinned,entries:[{kind:'external',url,title:id}],pos:0});
-test('rename is display-only and bounded',()=>{const t=tab('a');t.customTitle='  hello  ';assert.equal(T.displayTitle(t),'hello');assert.equal(t.entries[0].title,'a');t.customTitle=' ';assert.equal(T.displayTitle(t),'a')});
-test('reorder preserves other space and pinned identities',()=>{const t=[tab('a'),tab('w','Work'),tab('b'),tab('p','Personal','https://example.com/',true)];assert.deepEqual(T.reorder(t,'a','b','after').map(x=>x.id),['w','b','a','p']);assert.equal(T.reorder(t,'a','w','before'),t);assert.equal(T.reorder(t,'a','p','after'),t)});
-test('range and toggle selection',()=>{assert.deepEqual(T.nextSelection(['a','b','c'],['a'],'a','c',true),['a','b','c']);assert.deepEqual(T.nextSelection(['a','b','c'],['a','b'],'a','a'),['b'])});
-test('bulk candidates exact URLs, pinned preservation and explicit selection',()=>{const t=[tab('a'),tab('b'),tab('c','Personal','https://example.com/?x=1'),tab('p','Personal','https://example.com/',true)];assert.deepEqual(T.closeCandidates(t,'a','duplicates'),['b']);assert.deepEqual(T.closeCandidates(t,'b','below'),['c']);assert.deepEqual(T.closeCandidates(t,'a','others'),['b','c']);assert.deepEqual(T.closeCandidates(t,'a','selected',['a','p']),['a'])});

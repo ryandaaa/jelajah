@@ -1,0 +1,79 @@
+/* The local password manager exposes metadata only; passwords are entered
+   manually into masked, short-lived form fields. */
+.password-slot{display:contents}
+.password-layout{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(220px,1fr);gap:14px;align-items:start}
+.password-tools{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin:16px 0 12px}
+.password-search{display:flex;gap:7px;align-items:center;min-width:130px;flex:1;background:var(--shell);border-radius:8px;padding:9px}
+.password-search svg{width:15px;height:15px;flex:none;color:var(--muted)}.password-search input{width:100%;min-width:0;background:transparent;border:0;outline:0;font-size:12px}
+.password-status{font-size:12px;color:var(--muted);line-height:1.5;margin-bottom:10px}
+.password-row{display:flex;align-items:center;gap:9px;border-bottom:1px solid var(--line);padding:10px 0}
+.password-account{min-width:0;flex:1;display:flex;flex-direction:column;gap:4px}.password-account strong,.password-account small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.password-account strong{font-size:13px;font-weight:550}.password-account small{font-size:11px;color:var(--muted)}
+.password-edit-form{display:grid;gap:10px;padding:12px;background:var(--shell);border-radius:10px;margin:14px 0}
+.password-edit-form h2{margin:0 0 4px}.password-edit-form label{display:grid;gap:5px;font-size:12px;color:var(--muted)}
+.password-edit-form input{width:100%;padding:10px;border:1px solid var(--line);border-radius:7px;background:var(--panel)}
+.password-form-actions{display:flex;justify-content:flex-end;gap:7px}
+.password-tools button:disabled,.password-options button:disabled{opacity:.4}
+@container(max-width:740px){.password-layout{grid-template-columns:1fr}}
+.menu-panel{max-height:calc(100dvh / var(--interface-scale) - 16px);overflow:auto}
+
+/* Final native-browser affordances: find-in-page, downloads, tab audio. */
+.native-overlay-root[data-mode="find"]{background:transparent;overflow:hidden;border-radius:0}
+.find-card{height:46px;display:flex;gap:6px;align-items:center;background:var(--panel);padding:6px 8px;border-radius:10px;border:1px solid var(--line);box-shadow:0 4px 15px #0002}
+.find-card>svg{width:16px;height:16px;flex:none;color:var(--muted)}.find-card input{flex:1;min-width:0;border:0;outline:0;background:transparent;font-size:13px}.find-card .ico{width:27px;height:30px;flex:none}.find-card .ico svg{width:14px;height:14px}.find-count{font-size:11px;color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}
+.download-slot{display:contents}
+.downloads-layout{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(210px,1fr);align-items:start;gap:14px}
+.download-row{display:flex;align-items:center;gap:12px;padding:14px 0;border-bottom:1px solid var(--line)}.download-row:last-child{border-bottom:0}.download-file-icon{width:26px;height:30px;flex:none;background:transparent;display:grid;place-items:center;color:var(--muted)}.download-file-icon svg{width:19px;height:19px}
+.download-info{min-width:0;flex:1;display:flex;gap:5px;flex-direction:column}.download-info strong,.download-info small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.download-info strong{font-size:14px;font-weight:550}.download-info small{font-size:11px;color:var(--muted)}
+.download-progress{height:4px;background:var(--hover);border-radius:3px;overflow:hidden;max-width:300px}.download-progress span{display:block;height:100%;background:var(--ink);transition:width .15s linear;border-radius:3px}
+.download-actions{display:flex;flex:none;gap:3px}.download-actions .ico{width:29px;height:29px}.download-actions svg{width:15px;height:15px}
+@container(max-width:740px){.downloads-layout{grid-template-columns:1fr}}
+.tab-audio{position:absolute;right:3px;top:50%;transform:translateY(-50%);height:27px;width:27px;display:grid;place-items:center;color:var(--muted);border-radius:6px;background:transparent;z-index:2}
+.tab-audio svg{width:14px;height:14px;stroke-width:1.8}.tab-audio:hover{background:color-mix(in srgb,var(--ink) 11%,transparent)}
+.tab-row.has-audio .tab-select{padding-right:31px}
+.tab-row.has-audio .row-action[data-close-tab]{right:31px}.tab-row.has-audio .row-action[data-tab-menu]{right:59px}
+.tab-row.has-audio:hover .tab-select,.tab-row.has-audio:focus-within .tab-select{padding-right:87px}
+.chrome-collapsed>.sidebar .tab-row.has-audio .tab-select{padding:5px}
+.chrome-collapsed>.sidebar .tab-audio{right:0;top:auto;bottom:0;transform:none;width:15px;height:15px;background:var(--shell);border-radius:50%}.chrome-collapsed>.sidebar .tab-audio svg{width:10px;height:10px}
+.native-overlay-root[data-mode="menu"] .menu-panel,.hover-menu{scrollbar-width:thin;scrollbar-color:var(--hover) transparent}
+.pinned-row .pinned-audio{flex:none;width:27px;height:27px;color:var(--muted)}
+
+/* Stage 21: compact site-control panel; explicit per-origin decisions. */
+.site-trigger{flex:none;width:24px;height:28px;display:grid;place-items:center;border-radius:6px}
+.site-trigger:hover{background:color-mix(in srgb,var(--ink) 10%,transparent)}
+.site-controls-panel{padding:6px 5px}
+.site-origin{padding:6px 7px 11px;display:grid;gap:4px;min-width:0}.site-origin strong{font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.site-origin small,.site-detail{font-size:11px;color:var(--muted);line-height:1.45}.site-detail{padding:4px 7px;margin:0}
+.site-perm-row{display:flex;align-items:center;justify-content:space-between;gap:7px;min-height:36px;padding:4px 7px;font-size:12px}
+.site-select{position:relative;flex:none;min-width:94px}
+.site-select-trigger{display:flex;justify-content:space-between;align-items:center;gap:9px;width:100%;padding:6px 8px;border-radius:6px;background:var(--shell);color:var(--ink);font-size:12px;text-align:left;min-height:28px}
+.site-select-trigger svg{width:13px;height:13px;color:var(--muted);transition:transform .14s ease}.site-select-trigger[aria-expanded=true] svg{transform:rotate(180deg)}
+.site-select-trigger:hover:not(:disabled),.site-select-trigger[aria-expanded=true]{background:var(--hover)}.site-select-trigger:disabled{opacity:.45}
+.site-select-items{position:absolute;right:0;top:calc(100% + 3px);min-width:118px;z-index:12;padding:3px;border-radius:7px;background:var(--panel);border:1px solid var(--line);box-shadow:0 5px 15px #0002;animation:site-choice-in .12s ease-out;transform-origin:top right}
+.site-select-items.opens-up{top:auto;bottom:calc(100% + 3px);transform-origin:bottom right}.site-select-items[hidden]{display:none}
+.site-select-items button{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;padding:6px 8px;border-radius:4px;text-align:left;min-height:27px;font-size:12px;color:var(--ink)}
+.site-select-items button:hover,.site-select-items button:focus-visible{background:var(--hover)}.site-select-items button[aria-checked=true]{font-weight:550}.site-select-items svg{width:13px;height:13px}
+@keyframes site-choice-in{from{opacity:0;transform:translateY(-2px) scale(.98)}to{opacity:1;transform:none}}@media(prefers-reduced-motion:reduce){.site-select-items{animation:none}.site-select-trigger svg{transition:none}}
+
+.site-zoom{display:flex;align-items:center;gap:5px}.site-zoom .ico{width:25px;height:25px}
+/* Stage 24: sleeping is a subdued state, not a decorative badge. */
+.tab-row.sleeping .tab-select{opacity:.58}
+.tab-row.sleeping:hover .tab-select,.tab-row.sleeping.active .tab-select{opacity:1}
+
+/* Keep Settings columns balanced as new local-only controls are added. */
+.settings-primary{display:grid;align-content:start;gap:16px;min-width:0}
+@container(max-width:790px){.settings-primary{grid-column:1/-1}}
+
+/* Full-width operational pages; New Tab and editorial pages keep their composed canvas. */
+.utility-page.bento-page{width:100%;max-width:none;margin:0;padding:clamp(24px,3cqw,44px);box-sizing:border-box}
+.utility-page h1{font-size:clamp(31px,2.4cqw,37px);margin:0 0 26px;letter-spacing:-1.35px}
+.utility-page .page-heading{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:18px;margin:0 0 26px}
+.utility-page .page-heading h1{margin:0;max-width:none}
+.utility-page .page-search{width:100%;max-width:none;min-height:44px;box-sizing:border-box;flex:none;padding:10px 14px}
+.utility-page .page-search input{width:100%;font-size:14px}
+.utility-page .masonry{grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));margin-top:0}
+.utility-page .password-tools{justify-content:flex-start}
+@container(min-width:1050px){
+ .utility-page .history-layout{grid-template-columns:minmax(0,1fr) minmax(240px,290px);gap:24px}
+ .utility-page .settings-grid{gap:18px}
+}
+@container(min-width:1250px){.settings-page .wash-options{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@container(max-width:650px){.utility-page.bento-page{padding:22px 18px}.utility-page h1{font-size:30px}.utility-page .page-heading{gap:14px;margin-bottom:20px}.utility-page .masonry{grid-template-columns:repeat(auto-fill,minmax(min(100%,180px),1fr))}}

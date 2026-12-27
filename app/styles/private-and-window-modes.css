@@ -1,0 +1,88 @@
+/* Private canvas: a clearly identified, minimal local landing. */
+.private-home{height:100%;min-height:450px;display:grid;place-items:center;padding:48px 30px}
+.private-home-card{max-width:540px;width:100%;padding:36px 40px;border-radius:20px;background:var(--panel)}
+.private-home-card h1{font-size:clamp(28px,4vw,42px);line-height:1.1;margin:0 0 12px}
+.private-home-card p{font-size:14px;line-height:1.6;color:var(--muted);margin:0 0 22px}
+.private-home-card .home-search{display:flex;align-items:center;gap:12px;padding:12px;background:var(--hover);border-radius:12px}
+.private-home .home-search input{background:transparent;border:0;color:var(--ink);outline:0;min-width:0;flex:1;font:inherit}
+.private-home-card .private-note{font-size:12px;margin:18px 0 0}
+
+.native-error-card{width:min(460px,calc(100% - 32px));padding:28px;margin:auto;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:10px;color:var(--ink)}
+.page.internal-page:has(>.native-error-card),.tile-slot:has(>.native-error-card){display:flex;align-items:center;justify-content:center;background:var(--canvas)}
+.native-error-card h2{font-size:clamp(20px,2.5vw,32px);line-height:1.2;margin:0;letter-spacing:-.025em}
+.native-error-card p,.native-error-card small{color:var(--muted);margin:0;max-width:100%;overflow-wrap:anywhere}
+.native-error-card .primary{display:flex;gap:7px;align-items:center;margin-top:12px}
+.task-summary{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:18px 0;color:var(--muted)}
+.task-summary button{display:inline-flex;align-items:center;gap:8px}
+.task-row{display:flex;align-items:center;gap:15px;padding:12px 0;border-bottom:1px solid var(--line)}
+.task-row:last-child{border-bottom:0}
+.task-open{display:flex;flex:1;min-width:0;align-items:center;text-align:left;gap:12px;background:none;border:0;color:var(--ink);padding:5px;cursor:pointer}
+.task-open img,.task-open svg{width:18px;height:18px;flex:none}
+.task-open>span{display:grid;min-width:0;gap:4px}.task-open strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:550}
+.task-open small,.task-memory{color:var(--muted);font-size:13px}.task-memory{text-align:right;min-width:90px}
+.task-actions{display:flex;gap:8px;align-items:center}.task-actions button:disabled{opacity:.35}
+.download-directory{font-size:12px;overflow-wrap:anywhere;color:var(--muted)}
+
+/* Zen hides chrome without changing the persisted collapsed/toolbar preferences. */
+.shell.zen-mode>.sidebar,.shell.zen-mode>.loading-track,.shell.zen-mode .web-toolbar,.shell.zen-mode>.mobile-nav{display:none!important}
+.shell.zen-mode>.workspace{width:100%;flex:1;min-width:0}
+.shell.zen-mode .webview{border:0;border-radius:0;box-shadow:none}
+.shell.zen-mode .page{border-radius:0}
+.mini-progress{display:flex;align-items:center;gap:6px;margin-top:6px;padding:0 4px}
+.mini-progress input{min-width:0;flex:1;width:100%;height:4px;accent-color:var(--ink);cursor:pointer}
+.mini-progress input:disabled{opacity:.45;cursor:default}
+.mini-progress small{color:var(--muted);font-size:10px;white-space:nowrap;font-variant-numeric:tabular-nums}
+
+/* Beta 35: a compact, keyboard-first switcher; only actual open tabs. */
+.native-overlay-root[data-mode="mru"]{background:transparent;overflow:hidden;border-radius:14px;padding:0}
+.mru-panel{height:100%;display:flex;flex-direction:column;padding:12px 14px 10px;background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:0 12px 36px #0002;overflow:hidden}
+.native-overlay-root[data-mode="mru"][data-fresh="true"] .mru-panel{animation:mru-enter 120ms cubic-bezier(.2,.75,.25,1) both}
+@keyframes mru-enter{from{opacity:0;transform:scale(.97)}to{opacity:1;transform:scale(1)}}
+.mru-panel header,.mru-panel footer{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 3px;flex:none}
+.mru-panel header{height:30px;margin-bottom:6px}
+.mru-panel header strong{font-size:14px;font-weight:650}
+.mru-panel header span,.mru-panel footer{color:var(--muted);font-size:11px}
+.mru-panel footer{height:26px;margin-top:5px}
+.mru-panel kbd{font:inherit;background:var(--shell);padding:2px 4px;border-radius:4px}
+.mru-grid{display:grid;grid-template-columns:repeat(var(--mru-cols,3),minmax(0,1fr));grid-auto-rows:86px;gap:6px;flex:1;min-height:0;overflow:auto;scrollbar-width:thin}
+.mru-item{display:grid;grid-template-rows:27px auto auto;align-content:center;gap:3px;text-align:left;min-width:0;padding:9px 10px;border-radius:9px;background:color-mix(in srgb,var(--ink) 3%,var(--panel));outline-offset:-2px}
+.mru-item.selected{background:color-mix(in srgb,var(--ink) 15%,var(--panel));outline:2px solid color-mix(in srgb,var(--ink) 48%,transparent)}
+.mru-item:not(.selected):hover{background:var(--hover)}
+.mru-item strong,.mru-item small{white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+.mru-item strong{font-size:12px;font-weight:600}.mru-item small{font-size:10px;color:var(--muted)}
+.mru-icon{display:flex;align-items:center;width:24px;height:24px}
+.mru-icon img,.mru-icon svg{width:24px;height:24px;object-fit:contain}
+@media(prefers-reduced-motion:reduce){.mru-panel{animation:none!important}}
+
+/* The neutral loading placeholder is shown only while a guest is waiting for
+   its document. It is not an imitation of a particular website. */
+.native-loading{width:100%;height:100%;min-height:0;display:flex;align-items:flex-start;justify-content:center;padding:clamp(18px,8%,68px) clamp(14px,7%,58px);overflow:hidden;background:var(--panel)}
+.loading-skeleton{width:min(100%,680px);display:flex;flex-direction:column;gap:15px;opacity:.8}
+.loading-skeleton>*{display:block;background:color-mix(in srgb,var(--ink) 7%,var(--panel));border-radius:8px;animation:skeleton-breathe 1.35s ease-in-out infinite}
+.loading-skeleton span{height:12px;width:74%}.loading-skeleton span:first-child{height:24px;width:42%;margin-bottom:9px}
+.loading-skeleton span:nth-child(3){width:57%}.loading-skeleton div{height:clamp(68px,20vh,176px);margin:6px 0}
+.loading-skeleton span:last-child{width:57%}
+@keyframes skeleton-breathe{0%,100%{opacity:.65}50%{opacity:1}}
+@media(prefers-reduced-motion:reduce){.loading-skeleton>*{animation:none!important}}
+
+.native-overlay-root[data-mode="mru"]:focus{outline:none}
+
+/* Beta 36: compact navigation remains available with the rail folded. */
+.chrome-collapsed .web-toolbar .toolbar-navigation,.native-overlay-root[data-mode="toolbar"] .toolbar-navigation{display:flex}
+.web-toolbar .toolbar-navigation{flex:none;align-items:center;gap:3px;margin-right:3px}
+.navigation-history-menu{display:flex;flex-direction:column;gap:1px;min-width:0}
+.navigation-history-row{min-height:43px!important;gap:9px!important}
+.navigation-history-icon{width:18px;height:18px;display:grid;place-items:center;flex:none}
+.navigation-history-icon img,.navigation-history-icon svg{width:17px;height:17px;object-fit:contain}
+.navigation-history-label{min-width:0;display:flex;flex-direction:column;gap:3px;flex:1;overflow:hidden}
+.navigation-history-label strong,.navigation-history-label small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.navigation-history-label strong{font-size:12px;font-weight:500}.navigation-history-label small{font-size:10px;color:var(--muted)}
+/* Retargeting or refreshing a live menu is not a second entrance. */
+.native-overlay-root[data-mode="menu"][data-fresh="false"] .menu-panel{animation:none}
+.native-overlay-root[data-mode="sidebar"][data-fresh="false"] .hover-menu{animation:none}
+
+/* Native select semantics, deliberately inset visual chevron. */
+:root{--select-chevron:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23686b70' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")}
+html[data-theme=dark]{--select-chevron:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ededee' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")}
+.setting-row select:not([multiple]){appearance:none;-webkit-appearance:none;background-image:var(--select-chevron);background-repeat:no-repeat;background-size:14px 14px;background-position:right 14px center;padding-inline:14px 40px;min-width:96px}
+.site-select-trigger{padding-inline:10px}

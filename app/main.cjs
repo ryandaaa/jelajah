@@ -1,43 +1,42 @@
 'use strict';
 const {app,BrowserWindow,WebContentsView,session,protocol,ipcMain,dialog,clipboard,Menu,nativeTheme,webContents,net,desktopCapturer,nativeImage,safeStorage,shell:osShell,Notification}=require('electron');
-const linuxNotice=require('./linux-notification.cjs');const {PushService}=require('./web-push-service.cjs');const {PushStore,scopeOrigin}=require('./web-push-store.cjs');const {safeStorageAdapter}=require('./password-vault.cjs');let webPush=null;
-const faviconTools=require('./favicon.cjs');const sessionTools=require('./session-store.cjs');const localFiles=require('./local-file-tools.cjs').createRegistry();const readerTools=require('./reader-tools.cjs');const filterTools=require('./filter-updates.cjs');let sessionBackup=null,filterCacheFile=null,filterUpdatedAt=null,filterUpdating=false;const memorySaver=require('./memory-saver.cjs');let memoryTimer=null,memoryBusy=false;const sleepingTabs=new Set();const mprisBridge=require('./mpris-bridge.cjs');let mpris=null;const sitePermissions=require('./site-permissions.cjs');const downloadManager=require('./download-manager.cjs');let downloads=null;const passwordService=require('./password-service.cjs');let passwordManager=null;const mediaControls=require('./media-controls.cjs');const themeBridge=require('./native-theme.cjs');const store=require('./store.cjs');const youtube=require('./youtube-guard.cjs');const spotify=require('./spotify-compat.cjs');const whatsapp=require('./whatsapp-compat.cjs');const path=require('node:path');const fs=require('node:fs');const {pathToFileURL}=require('node:url');const crypto=require('node:crypto');
+const linuxNotice=require('./main/desktop/linux-notification.cjs');
+const {PushService}=require('./main/push/web-push-service.cjs');
+const {PushStore,scopeOrigin}=require('./main/push/web-push-store.cjs');
+const {safeStorageAdapter}=require('./main/privacy/password-vault.cjs');
+let webPush=null;
+const faviconTools=require('./main/network/favicon.cjs');
+const sessionTools=require('./main/workspace/session-store.cjs');
+const localFiles=require('./main/workspace/local-file-tools.cjs').createRegistry();
+const readerTools=require('./main/workspace/reader-tools.cjs');
+const filterTools=require('./main/network/filter-updates.cjs');
+let sessionBackup=null,filterCacheFile=null,filterUpdatedAt=null,filterUpdating=false;
+const memorySaver=require('./main/workspace/memory-saver.cjs');
+let memoryTimer=null,memoryBusy=false;
+const sleepingTabs=new Set();
+const mprisBridge=require('./main/desktop/mpris-bridge.cjs');
+let mpris=null;
+const sitePermissions=require('./main/privacy/site-permissions.cjs');
+const downloadManager=require('./main/workspace/download-manager.cjs');
+let downloads=null;
+const passwordService=require('./main/privacy/password-service.cjs');
+let passwordManager=null;
+const mediaControls=require('./main/desktop/media-controls.cjs');
+const themeBridge=require('./main/desktop/native-theme.cjs');
+const store=require('./main/network/store.cjs');
+const youtube=require('./main/network/youtube-guard.cjs');
+const spotify=require('./main/network/spotify-compat.cjs');
+const whatsapp=require('./main/network/whatsapp-compat.cjs');
+const path=require('node:path');
+const fs=require('node:fs');
+const {pathToFileURL}=require('node:url');
 app.setName('Jelajah');app.enableSandbox();protocol.registerSchemesAsPrivileged([{scheme:'jelajah-local',privileges:{standard:true,secure:true,supportFetchAPI:true,stream:true}}]);
 const privateMode=process.argv.includes('--jelajah-private');
-const frameTools=require('./window-frame.cjs'),clientFrame=frameTools.clientFrame(process.platform,process.env,process.argv);
-let privateRoot=null;
-if(privateMode){
- privateRoot=fs.mkdtempSync(path.join(require('node:os').tmpdir(),'jelajah-private-'));
- // A separate process, no access to normal profile. Both content and shell
- // use in-memory partitions; temporary process metadata is never restored.
- app.setPath('userData',privateRoot);app.setPath('sessionData',privateRoot);
- try{app.setPath('crashDumps',privateRoot);app.setAppLogsPath(privateRoot)}catch{}
-}
-// Use the portable entry point for independent AppImage processes so each
-// child retains its own runtime mount. Other installed formats are unchanged.
-function packagedExecutable(){
- const portable=process.platform==='linux'&&process.env.APPIMAGE;
- return portable&&path.isAbsolute(portable)&&fs.existsSync(portable)?portable:process.execPath;
-}
-function cleanPrivateAfterExit(){
- if(!privateRoot)return;
- // Chromium can recreate preference metadata after Electron's quit event.
- // This bounded helper waits for this specific process to end, then removes
- // only its own random temporary profile. No persistent background service.
- try{
-  const source=`const fs=require('node:fs'),path=require('node:path'),os=require('node:os');const dir=process.argv[1],pid=Number(process.argv[2]);if(path.dirname(dir)!==os.tmpdir()||!/^jelajah-private-[A-Za-z0-9]+$/.test(path.basename(dir))||!Number.isInteger(pid)||pid<1)process.exit(1);let tries=0;function tick(){try{process.kill(pid,0);if(++tries<150)setTimeout(tick,200);return}catch{};try{fs.rmSync(dir,{recursive:true,force:true,maxRetries:5,retryDelay:200})}catch{if(++tries<150)setTimeout(tick,200)}}tick();`;
-  const child=require('node:child_process').spawn(packagedExecutable(),['-e',source,privateRoot,String(process.pid)],{env:{...process.env,ELECTRON_RUN_AS_NODE:'1'},stdio:'ignore',detached:true});child.unref();
- }catch{}
-}
-function privateWindow(){
- const args=[...(app.isPackaged?[]:[app.getAppPath()]),'--jelajah-private',...process.argv.filter(x=>x.startsWith('--jelajah-window-frame=')||x.startsWith('--ozone-platform='))];
- // Test-only child debugging: never forwarded for a regular launch.
- if(process.argv.includes('--jelajah-isolated-test')&&process.argv.some(x=>x.startsWith('--remote-debugging-port='))&&/^\d{4,5}$/.test(process.env.JELAJAH_TEST_PRIVATE_PORT||''))args.push('--jelajah-isolated-test','--remote-debugging-port='+process.env.JELAJAH_TEST_PRIVATE_PORT,'--disable-setuid-sandbox','--disable-gpu');
- return new Promise(resolve=>{try{const child=require('node:child_process').spawn(packagedExecutable(),args,{stdio:'ignore',detached:true});child.once('error',()=>resolve({ok:false,message:'Could not start the private window.'}));child.once('spawn',()=>{child.unref();resolve({ok:true,message:'Private window started.'})})}catch{resolve({ok:false,message:'Could not start the private window.'})}})
-}
+const frameTools=require('./main/desktop/window-frame.cjs'),clientFrame=frameTools.clientFrame(process.platform,process.env,process.argv);
+const {privateRoot, packagedExecutable, privateWindow, cleanPrivateAfterExit}=require('./main/privacy/private-window.cjs').createPrivateLifecycle(app,privateMode);
 
 const chromePath=path.join(__dirname,'chrome.html'),trustedURL=pathToFileURL(chromePath).href,overlayPath=path.join(__dirname,'overlay.html'),overlayURL=pathToFileURL(overlayPath).href;
-let overlayView,overlayReady,overlayTimer,overlayEpoch=0,overlayIdle,overlayModeActive=null,overlayShown=false,sidebarLeaving=false,suggestionFocusGuardUntil=0,suggestionMouseDown=false,toolbarRevealAt=0,storeBusy=false;
+let overlayView,overlayReady,overlayTimer,overlayEpoch=0,overlayIdle,overlayModeActive=null,overlayShown=false,sidebarLeaving=false,suggestionFocusGuardUntil=0,suggestionMouseDown=false,toolbarRevealAt=0;
 let cornerMasks=[],shuttingDown=false,sidebarDragActive=false,hoverPreviewView=null,hoverPreviewReady=null,hoverPreviewEpoch=0,downloadToastView=null,downloadToastReady=null,downloadToastTimer=null,downloadToastEpoch=0;
 let win,ses,fileSession,views=new Map(),activeId=null,visibleTiles=null,previewRequested=false,bounds={x:258,y:9,width:1000,height:800},registry=[],prefs={blocker:true,aggressive:true,spotifyDesktop:true,whatsappDesktop:true,allowSites:[]},engine=null,blockedCount=0,youtubeBlockedCount=0,perms=new Set(),persistFile,extRoot;
 const limit=(n,min,max)=>Math.min(max,Math.max(min,Math.round(Number(n)||0)));
@@ -51,16 +50,9 @@ function notify(type,data={}){if(shuttingDown)return;const wc=liveContents(win);
 // Window-local shortcut routing for every focusable Chrome or website view.
 // No global shortcuts: the desktop and other applications keep their keys.
 function windowShortcut(key){if(!liveContents(win))return;if((key==='l'||key==='k')&&chromeWindowFocused())win.webContents.focus();notify('shortcut',{key})}
+const shortcutRouter = require('./main/desktop/window-shortcuts.cjs');
 function routeWindowShortcut(event,input){
- const key=String(input.key||'').toLowerCase(),modifier=input.control||input.meta;
- if(key==='control'||key==='meta'){if(input.type==='keyUp'){notify('shortcut',{key:'mru-end'});return true}if(input.type==='keyDown'&&!input.isAutoRepeat)notify('shortcut',{key:'mru-end'});return false}
- if(input.type!=='keyDown')return false;
- if(key==='escape'&&overlayModeActive==='mru'){event.preventDefault();notify('shortcut',{key:'mru-cancel'});return true}
- if(!modifier||input.alt)return false;
- if(key==='tab'){event.preventDefault();windowShortcut(input.shift?'mru-prev':'mru-next');return true}
- if(key==='r'){event.preventDefault();if(!input.isAutoRepeat)windowShortcut(input.shift?'hard-reload':'r');return true}
- if(!input.shift&&['l','k','w'].includes(key)){event.preventDefault();if(!input.isAutoRepeat)windowShortcut(key);return true}
- return false
+ return shortcutRouter.routeWindowShortcut(event,input,{notify,windowShortcut,overlayModeActive});
 }
 function installWindowShortcuts(){
  // Native menu accelerators cover the small interval with no focused renderer,
@@ -267,7 +259,7 @@ function findInTab(id,text,token,forward=true,repeat=false){
 // Website zoom belongs to a tab, not Chromium's shared per-origin state.
 function validatedZoom(value,fallback=1){return typeof value==='number'&&Number.isFinite(value)&&value>=.5&&value<=2.5?value:fallback}
 function applyTabZoom(id,tab,factor=tab.zoom){const wc=tabContents(id,tab);if(!wc)return false;tab.zoom=validatedZoom(factor,tab.zoom);if(Math.abs(wc.getZoomFactor()-tab.zoom)>.0001)wc.setZoomFactor(tab.zoom);return true}
-function createView(id,localView=false,zoom=1){zoom=validatedZoom(zoom);const view=new WebContentsView({webPreferences:{session:localView?fileSession:ses,zoomMode:'isolated',zoomFactor:zoom,preload:path.join(__dirname,'youtube-guard.cjs'),nodeIntegration:false,contextIsolation:true,sandbox:true,webSecurity:true,webviewTag:false,allowRunningInsecureContent:false}});
+function createView(id,localView=false,zoom=1){zoom=validatedZoom(zoom);const view=new WebContentsView({webPreferences:{session:localView?fileSession:ses,zoomMode:'isolated',zoomFactor:zoom,preload:path.join(__dirname,'main/network/youtube-guard.cjs'),nodeIntegration:false,contextIsolation:true,sandbox:true,webSecurity:true,webviewTag:false,allowRunningInsecureContent:false}});
  const wc=view.webContents;let tab={view,localView,zoom,awaitingDocument:true,pending:false,requested:null,favicon:null,faviconGeneration:0,faviconDocument:0,defaultUA:wc.getUserAgent(),lastActive:Date.now(),pinned:false,dirty:false,suspending:false};views.set(id,tab);win.contentView.addChildView(view);raiseChromeLayers();view.setVisible(false);try{view.setBorderRadius(0)}catch{}
  // Only trusted Jelajah chrome may define native window drag regions. A guest
  // site can incidentally ship Electron desktop CSS (e.g. ChatGPT's header).
@@ -373,16 +365,11 @@ async function pictureInPicture(id){
  return message(value==='entered'?'Picture-in-Picture opened.':value==='exited'?'Picture-in-Picture closed.':value==='missing'?'No eligible video in this page.':'Picture-in-Picture is unsupported here.',value==='entered'||value==='exited')
  }catch{return message('Picture-in-Picture is unavailable for this site or platform.')}
 }
-const extensionIconCache=new Map();
-function extensionIcon(e){try{if(extensionIconCache.has(e.key))return extensionIconCache.get(e.key);const root=fs.realpathSync(safeExtPath(e));const manifest=readJSON(path.join(root,'manifest.json'),{});const paths=Object.entries(manifest.icons||{}).filter(([size,name])=>/^\d+$/.test(size)&&typeof name==='string'&&/\.png$/i.test(name)).sort((a,b)=>Math.abs(Number(a[0])-48)-Math.abs(Number(b[0])-48));let value=null;for(const [,name] of paths){const file=fs.realpathSync(path.resolve(root,name));if(!file.startsWith(root+path.sep)||!fs.statSync(file).isFile()||fs.statSync(file).size>512*1024)continue;const buf=fs.readFileSync(file);if(buf.length<24||buf.subarray(0,8).toString('hex')!=='89504e470d0a1a0a'||buf.toString('ascii',12,16)!=='IHDR'||buf.readUInt32BE(16)>512||buf.readUInt32BE(20)>512||!buf.readUInt32BE(16)||!buf.readUInt32BE(20))continue;const img=nativeImage.createFromBuffer(buf);if(img.isEmpty())continue;value=img.resize({width:32,height:32}).toDataURL();break}extensionIconCache.set(e.key,value);return value}catch{return null}}
-function extensionList(){return registry.map(e=>({id:e.id,name:e.name,version:e.version,enabled:e.enabled,favicon:extensionIcon(e),error:e.error||'',popup:e.popup||'',permissions:e.permissions||[],source:e.source||'folder',warning:e.source==='store'?((e.permissions||[]).some(p=>p.startsWith('declarativeNetRequest'))?'Electron does not support declarativeNetRequest; this extension’s blocking functionality is unverified.':'Chrome compatibility is partial; some features may not work.'):(e.warning||'')}))}
-function copyTree(src,dst,stats){let st=fs.lstatSync(src);if(st.isSymbolicLink())throw Error('Symlinks are not allowed in extensions');if(st.isDirectory()){fs.mkdirSync(dst,{recursive:true});for(const name of fs.readdirSync(src))copyTree(path.join(src,name),path.join(dst,name),stats)}else if(st.isFile()){stats.count++;stats.bytes+=st.size;if(stats.count>30000||stats.bytes>150*1024*1024)throw Error('Extension package is too large');fs.copyFileSync(src,dst)}else throw Error('Unsupported extension file')}
-async function installExtension(){let pick=await dialog.showOpenDialog(win,{title:'Choose a Manifest V3 extension folder',properties:['openDirectory']});if(pick.canceled)return extensionList();let folder=fs.realpathSync(pick.filePaths[0]);let manifest=readJSON(path.join(folder,'manifest.json'),null);if(!manifest||manifest.manifest_version!==3)throw Error('Choose an unpacked folder with manifest_version 3.');let permissions=[...(Array.isArray(manifest.permissions)?manifest.permissions:[]),...(Array.isArray(manifest.host_permissions)?manifest.host_permissions:[])].filter(x=>typeof x==='string').slice(0,35);let conf=await dialog.showMessageBox(win,{type:'warning',title:'Install extension',message:'Install the extension from the selected folder?',detail:String(manifest.name).slice(0,120)+'\n\nRequested permissions: '+(permissions.join(', ')||'None')+'\n\nInstall only trusted extensions. Chrome API support is limited; uBO Lite is not compatible.',buttons:['Cancel','Install'],defaultId:0,cancelId:0});if(conf.response!==1)return extensionList();return installFromFolder(folder,manifest,permissions)}
-async function installFromFolder(folder,manifest,permissions){let key=crypto.randomUUID(),dest=path.join(extRoot,key);try{copyTree(folder,dest,{count:0,bytes:0});let ex=await ses.extensions.loadExtension(dest,{allowFileAccess:false});registry.push({id:ex.id,key,name:ex.name||String(manifest.name),version:ex.version||String(manifest.version),enabled:true,permissions,popup:manifest.action?.default_popup||'',error:''});persist();return extensionList()}catch(e){fs.rmSync(dest,{recursive:true,force:true});throw e}}
-function safeExtPath(e){if(!/^[0-9a-f-]{36}$/.test(e.key))throw Error('Invalid extension path');return path.join(extRoot,e.key)}
-async function toggleExtension(id){let e=registry.find(x=>x.id===id);if(!e)throw Error('Extension not found');if(e.enabled){ses.extensions.removeExtension(e.id);e.enabled=false}else{try{let ex=await ses.extensions.loadExtension(safeExtPath(e),{allowFileAccess:false});e.id=ex.id;e.enabled=true;e.error=''}catch(err){e.error=String(err.message||err).slice(0,200);e.enabled=false}}persist();return extensionList()}
-async function removeExtension(id){let e=registry.find(x=>x.id===id);if(!e)return extensionList();let conf=await dialog.showMessageBox(win,{type:'question',message:'Remove '+e.name+'?',detail:'The copy in Jelajah will be removed. The original folder will not change.',buttons:['Cancel','Remove'],defaultId:0,cancelId:0});if(conf.response!==1)return extensionList();if(e.enabled)ses.extensions.removeExtension(e.id);fs.rmSync(safeExtPath(e),{recursive:true,force:true});extensionIconCache.delete(e.key);registry=registry.filter(x=>x!==e);persist();return extensionList()}
-function openPopup(id){let e=registry.find(x=>x.id===id&&x.enabled);if(!e||!e.popup)throw Error('Extension has no popup');let u=validURL('chrome-extension://'+e.id+'/'+String(e.popup).replace(/^\/+/,''),true);if(!u)throw Error('Invalid popup URL');let popup=new BrowserWindow({width:420,height:520,title:e.name,parent:win,autoHideMenuBar:true,webPreferences:{session:ses,nodeIntegration:false,contextIsolation:true,sandbox:true,webSecurity:true}});popup.webContents.setWindowOpenHandler(()=>({action:'deny'}));popup.loadURL(u).catch(()=>{});return true}
+const {extensionList, installExtension, toggleExtension, removeExtension, openPopup, installFromStore, safeExtPath} = require('./main/extensions/extension-manager.cjs').createExtensionManager({
+ dialog, BrowserWindow, nativeImage, store, validURL, persist, readJSON,
+ getRegistry:()=>registry, replaceRegistry:value=>{registry=value},
+ getRoot:()=>extRoot, getWindow:()=>win, getSession:()=>ses
+});
 function blockerInfo(){return {webPush:pushStatus(),filterUpdatedAt,filterUpdating,enabled:!!prefs.blocker,available:!!engine,count:blockedCount,aggressive:!!prefs.aggressive,spotifyDesktop:!!prefs.spotifyDesktop,whatsappDesktop:!!prefs.whatsappDesktop,youtubeBlocked:youtubeBlockedCount,guardErrors:[...views.values()].filter(t=>t.youtubeGuardError).length,allowSites:prefs.allowSites||[],implementation:'EasyList / EasyPrivacy network filtering; optional site-scoped YouTube protection. Not uBlock Origin Lite.'}}
 function hostOf(url){try{return new URL(url).hostname.toLowerCase()}catch{return ''}}
 function parseFilters(filters){return require('@ghostery/adblocker').FiltersEngine.parse(filters,{loadCosmeticFilters:false,loadNetworkFilters:true})}
@@ -519,7 +506,7 @@ function setupWebPush(){
  }catch{webPush?.close();webPush=null}
 }
 function setSessionPolicies(){
- const share=require('./screen-share.cjs').createScreenShare({getActive:()=>liveContents(views.get(activeId)?.view),getWindow:()=>win,getSources:options=>desktopCapturer.getSources(options),showDialog:(parent,options)=>dialog.showMessageBox(parent,options)});
+ const share=require('./main/privacy/screen-share.cjs').createScreenShare({getActive:()=>liveContents(views.get(activeId)?.view),getWindow:()=>win,getSources:options=>desktopCapturer.getSources(options),showDialog:(parent,options)=>dialog.showMessageBox(parent,options)});
  ses.setDisplayMediaRequestHandler((request,callback)=>{share.select(request).then(result=>{try{callback(result)}catch{}}).catch(()=>{try{callback(null)}catch{}})});
  ses.setPermissionCheckHandler((wc,permission,origin,details)=>{
   if(permission==='mediaKeySystem')return spotifyPermission(wc,permission,origin,details);
@@ -678,27 +665,6 @@ ipcMain.on('jelajah-overlay:event',(e,msg)=>{if(!overlayView||e.sender!==overlay
  if(['hover-drag-end','hover-drag-cancel','hover-drag-disarm'].includes(clean.kind)){sidebarDragActive=false;destroyHoverPreview()}
  notify('overlay-event',clean);
 });
-function displayName(m,folder){
- let n=String(m.name||'Extension');let match=n.match(/^__MSG_(.+)__$/);if(match){for(let locale of ['en',m.default_locale].filter(Boolean)){if(!/^[a-zA-Z0-9_@-]+$/.test(locale))continue;let messages=readJSON(path.join(folder,'_locales',locale,'messages.json'),{});let val=Object.entries(messages).find(([k])=>k.toLowerCase()===match[1].toLowerCase())?.[1]?.message;if(typeof val==='string')return val.slice(0,120)}}return n.slice(0,120)
-}
-async function installFromStore(value){
- if(storeBusy)throw Error('An extension download is in progress.');
- storeBusy=true;let temp=path.join(extRoot,'store-'+crypto.randomUUID());
- try{
-  let id=store.storeID(value);if(registry.some(e=>e.id===id))throw Error('This extension is already installed.');
-  // Node's Fetch returns the manual 30x response; Electron net.fetch cancels it
-  // before exposing Location on some Chromium builds. Every hop remains checked.
-  let {manifest:m}=await store.prepareStore(id,temp);
-  let name=displayName(m,temp);let permissions=[...new Set([...(m.permissions||[]),...(m.host_permissions||[]),...(m.optional_permissions||[]),...(m.optional_host_permissions||[]),...(Array.isArray(m.content_scripts)?m.content_scripts.flatMap(c=>c.matches||[]):[])].filter(x=>typeof x==='string'))];
-  let dnr=permissions.some(p=>p.startsWith('declarativeNetRequest')),warning=dnr?'Electron does not support declarativeNetRequest; this extension’s blocking functionality is unverified.':'Chrome compatibility is partial; some features may not work.';
-  let conf=await dialog.showMessageBox(win,{type:'warning',title:'Install from Chrome Web Store',message:'Install '+name+'?',detail:'CRX3 package and publisher proof verified.\nVersion: '+String(m.version).slice(0,40)+'\n\nPermissions and site access: '+(permissions.join(', ').slice(0,6000)||'None')+'\n\n'+warning+'\nInstall only trusted extensions. Automatic updates are not available.',buttons:['Cancel','Install'],defaultId:0,cancelId:0});
-  if(conf.response!==1)return extensionList();
-  let key=crypto.randomUUID(),dest=path.join(extRoot,key);await fs.promises.rename(temp,dest);
-  try{let ex=await ses.extensions.loadExtension(dest,{allowFileAccess:false});if(ex.id!==id){ses.extensions.removeExtension(ex.id);throw Error('Extension ID mismatch after import.')}
-   registry.push({id,key,name,version:ex.version||String(m.version),enabled:true,permissions,popup:m.action?.default_popup||'',error:'',source:'store',warning});persist();return extensionList()
-  }catch(e){fs.rmSync(dest,{recursive:true,force:true});throw e}
- }finally{fs.rmSync(temp,{recursive:true,force:true});storeBusy=false}
-}
 function beginShutdown(){if(shuttingDown)return;shuttingDown=true;webPush?.close();sidebarDragActive=false;destroyHoverPreview();clearInterval(memoryTimer);memoryTimer=null;clearTimeout(mediaTimer);mediaTimer=null;clearTimeout(overlayIdle);clearInterval(overlayTimer);overlayEpoch++;mpris?.stop()}
 function finishShutdown(){beginShutdown();destroyDownloadToast();for(const n of siteNotices.values())try{n.close()}catch{}siteNotices.clear();siteNoticeRates.clear();directNotices.clear();const tabs=[...views.values()];views.clear();activeId=null;visibleTiles=null;sleepingTabs.clear();previewRequested=false;const masks=cornerMasks;cornerMasks=[];downloads?.close();destroyOverlay();for(const t of tabs)try{liveContents(t.view)?.close()}catch{}for(const c of masks)try{liveContents(c.view)?.close()}catch{}win=null}
 async function startup(){sessionBackup=privateMode?null:sessionTools.createSessionStore(app.getPath('userData'));filterCacheFile=path.join(app.getPath('userData'),'filter-cache.json');nativeThemeFile=path.join(app.getPath('userData'),'native-theme.json');nativeStartupTheme=privateMode?'dark':readJSON(nativeThemeFile,{}).theme==='dark'?'dark':'light';nativeTheme.themeSource=nativeStartupTheme;persistFile=path.join(app.getPath('userData'),'jelajah-settings.json');extRoot=path.join(app.getPath('userData'),'managed-extensions');fs.mkdirSync(extRoot,{recursive:true,mode:0o700});let saved=privateMode?{}:readJSON(persistFile,{});registry=Array.isArray(saved.registry)?saved.registry.filter(e=>e&&typeof e.key==='string'&&/^[0-9a-f-]{36}$/.test(e.key)):[];prefs={blocker:saved.prefs?.blocker!==false,aggressive:saved.prefs?.aggressive!==false,spotifyDesktop:saved.prefs?.spotifyDesktop!==false,whatsappDesktop:saved.prefs?.whatsappDesktop!==false,allowSites:Array.isArray(saved.prefs?.allowSites)?saved.prefs.allowSites.filter(x=>typeof x==='string'):[],passwordSave:saved.prefs?.passwordSave===true,passwordNever:Array.isArray(saved.prefs?.passwordNever)?saved.prefs.passwordNever.filter(x=>typeof x==='string').slice(0,500):[],sitePermissions:sitePermissions.sanitize(saved.prefs?.sitePermissions),webPush:saved.prefs?.webPush===true,memorySaver:saved.prefs?.memorySaver===true,memoryIdle:[10,15,30,60].includes(saved.prefs?.memoryIdle)?saved.prefs.memoryIdle:15};ses=session.fromPartition(privateMode?'jelajah-private-web':'persist:jelajah-web',{cache:!privateMode});
@@ -720,7 +686,7 @@ downloads=downloadManager.createDownloads({onStart:row=>showDownloadToast(row),o
  handle('workspace-export',async value=>{if(privateMode)return {message:'Workspace export is disabled in private browsing.'};try{const state=JSON.parse(value);const data=sessionTools.exportWorkspaces(state);const pick=await dialog.showSaveDialog(win,{title:'Export local workspaces — file contains website URLs',defaultPath:path.join(app.getPath('downloads'),'Jelajah-Workspaces.json'),filters:[{name:'Jelajah workspace',extensions:['json']}]});if(pick.canceled||!pick.filePath)return {message:'Export cancelled.'};atomic(pick.filePath,data);return {message:'Workspaces exported locally.'}}catch{return {message:'Workspace export failed.'}}});
  handle('workspace-import',async(currentSpaces,currentTabs)=>{
   if(privateMode)return {message:'Workspace import is disabled in private browsing.'};
-  const policy=require('./workspace-policy.js');
+  const policy=require('./shared/workspace-policy.js');
   try{
    if(!Number.isInteger(currentSpaces)||!Number.isInteger(currentTabs)||currentSpaces<1||currentTabs<1)return {message:'Invalid current workspace state.'};
    const pick=await dialog.showOpenDialog(win,{title:'Import workspaces',properties:['openFile'],filters:[{name:'Jelajah workspace',extensions:['json']}]});if(pick.canceled)return null;

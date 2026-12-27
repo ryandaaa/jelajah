@@ -1,0 +1,132 @@
+/* Browser cards meet the window edges, with a single separator at the sidebar. */
+.workspace{padding:0!important}
+.webview{border:0;border-left:1px solid var(--line);border-radius:12px 0 0 12px;box-shadow:none}
+.webview:has(.internal-page){border-color:transparent}
+.page.split-page{overflow:hidden}
+.split-layout{width:100%;height:100%;min-height:0;flex:1;display:grid;grid-template-columns:minmax(0,calc(var(--split-ratio,.5)*(100% - 1px))) 1px minmax(0,1fr);grid-template-rows:minmax(0,1fr);align-items:stretch;overflow:hidden}
+#split-left,#split-right{min-width:0;min-height:0}
+.split-divider{position:relative;min-height:0;cursor:col-resize;background:var(--line);touch-action:none;outline:none;display:grid;place-items:center}
+.split-divider::after{content:"";position:absolute;top:0;bottom:0;left:0;width:1px;background:var(--line)}
+.split-divider span{position:relative;z-index:1;width:3px;height:36px;border-radius:2px;background:var(--muted);opacity:0;transition:opacity .13s ease}
+.split-divider:hover span,.split-divider:focus-visible span,.split-resizing .split-divider span{opacity:.75}
+.split-divider:focus-visible{box-shadow:inset 0 0 0 1px var(--accent)}
+.split-resizing,.split-resizing *{cursor:col-resize!important;user-select:none}
+.tab-row.split-member:not(.active){box-shadow:none}
+.split-menu-label{padding:5px 7px 3px;color:var(--muted);font-size:11px}
+.split-candidates{max-height:128px;overflow-y:auto;scrollbar-width:thin}
+.split-choice span{display:block;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media(prefers-reduced-motion:reduce){.split-divider span{transition:none}}
+/* Loading feedback follows the chrome, not a reserved strip over websites. */
+.shell>.loading-track{position:absolute;left:0;top:0;width:var(--sidebar-width);height:2px;z-index:10;flex:none}
+.shell.chrome-collapsed>.loading-track{width:54px}
+/* Recursive Dwindle tiling, with gutters only inside the content canvas. */
+.tile-layout{display:flex;flex:1;width:100%;height:100%;min-width:0;min-height:0;overflow:hidden}
+.tile-node{display:grid;flex:1;min-width:0;min-height:0;overflow:hidden;--split-ratio:.5}
+.tile-node.axis-x{grid-template-columns:minmax(0,calc(var(--split-ratio)*(100% - 1px))) 1px minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
+.tile-node.axis-y{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,calc(var(--split-ratio)*(100% - 1px))) 1px minmax(0,1fr)}
+.tile-slot{min-width:0;min-height:0}
+.axis-y>.split-divider{cursor:row-resize;min-width:0}
+.axis-y>.split-divider::after{top:0;bottom:auto;left:0;right:0;width:auto;height:1px}
+.axis-y>.split-divider span{width:36px;height:3px}
+.split-resizing .axis-y>.split-divider{cursor:row-resize!important}
+.native-overlay-root[data-mode="drop-preview"]{background:transparent;overflow:hidden}
+.tile-drop-preview{width:100%;height:100%;display:grid;place-items:center;border:1px solid color-mix(in srgb,var(--accent) 75%,transparent);border-radius:10px;background:color-mix(in srgb,var(--accent) 35%,transparent);pointer-events:none}
+.tile-drop-preview span{font-size:14px;font-weight:600;background:var(--panel);color:var(--ink);padding:10px 16px;border-radius:8px}
+
+/* Beta 10 — sealed canvas edge; one tonal 1px separator, not a gutter. */
+html[data-theme=light] .sidebar .tab-row.active,html[data-theme=light] .native-overlay-root[data-mode="sidebar"] .tab-row.active{
+ background:#dedee1;box-shadow:none
+}
+html[data-theme=dark] .sidebar .tab-row.active,html[data-theme=dark] .native-overlay-root[data-mode="sidebar"] .tab-row.active{
+ background:#444447;box-shadow:none
+}
+.tab-row.split-member:not(.active){box-shadow:none}
+.split-divider{background:var(--line)}
+.split-divider::after{display:none}
+.split-divider span{width:1px;background:var(--muted)}
+.axis-y>.split-divider span{height:1px}
+/* Beta 11 — one expanded sidebar, two presentation modes. The overlay uses
+   the full expanded geometry and covers rather than resizes the website.
+   The two 12px corner slivers reproduce the main card's concave boundary. */
+.native-overlay-root[data-mode="sidebar"]{
+ border-radius:0;border:0;outline:0;box-shadow:none;
+ background:var(--wash);background-size:var(--canvas-width,100vw) var(--canvas-height,100vh);background-position:0 0;
+ mask-image:linear-gradient(#000,#000),radial-gradient(circle at 12px 12px,transparent 11.5px,#000 12.5px),radial-gradient(circle at 12px 0,transparent 11.5px,#000 12.5px);
+ mask-size:calc(100% - 12px) 100%,12px 12px,12px 12px;
+ mask-position:left top,right top,right bottom;
+ mask-repeat:no-repeat;
+}
+.native-overlay-root[data-mode="sidebar"] .sidebar{
+ width:calc(var(--overlay-width) - 12px);height:100%;padding:12px 10px 10px;gap:10px;overflow:visible;transition:none;
+}
+.native-overlay-root[data-mode="sidebar"] .sidebar-top .spacer{flex:1}
+.native-overlay-root[data-mode="sidebar"] .sidebar .address{display:flex}
+.native-overlay-root[data-mode="sidebar"] .sidebar .section-header{display:flex}
+.native-overlay-root[data-mode="sidebar"] .sidebar .tabs-scroll{height:auto;flex:1;scrollbar-gutter:stable}
+.native-overlay-root[data-mode="sidebar"] .sidebar .tab-select{flex:1}
+.native-overlay-root[data-mode="sidebar"] .sidebar .side-footer{flex-direction:row;align-items:center}
+.native-overlay-root[data-mode="sidebar"] .sidebar .side-footer .spacer{display:block}
+.native-overlay-root[data-mode="sidebar"] .sidebar .space-control{position:static;width:auto}
+.native-overlay-root[data-mode="sidebar"] .sidebar .space-manager{position:static;width:100%}
+.native-overlay-root[data-mode="sidebar"] .sidebar .side-footer .ico::after{content:none}
+.native-overlay-root[data-mode="sidebar"]::after{
+ content:"";position:absolute;right:12px;top:12px;bottom:12px;width:1px;
+ background:var(--line);pointer-events:none
+}
+
+html.native-overlay-document{background:transparent!important}
+
+/* Beta 12 — shared sidebar grid. The folded rail hides chrome visually,
+   but reserves its vertical slots so the tab icons never change lanes. */
+.shell>.sidebar,.native-overlay-root[data-mode="sidebar"] .sidebar{
+ padding:12px 10px 10px;
+}
+.chrome-collapsed>.sidebar{
+ padding:12px 10px 10px;
+}
+.chrome-collapsed>.sidebar .sidebar-top{
+ justify-content:flex-start;padding-left:1.5px;
+}
+.chrome-collapsed>.sidebar .address{
+ display:flex;visibility:hidden;pointer-events:none;
+}
+.chrome-collapsed>.sidebar .section-header{
+ display:flex;visibility:hidden;pointer-events:none;
+}
+.sidebar .tab-row{
+ min-height:38px;height:38px;flex:none;padding:3px 4px;
+}
+.chrome-collapsed>.sidebar .tab-row{
+ justify-content:flex-start;padding:3px 4px;
+}
+.chrome-collapsed>.sidebar .tab-select{
+ flex:none;width:27px;padding:5px;min-width:27px;overflow:visible;
+}
+.chrome-collapsed>.sidebar .newtab{
+ justify-content:flex-start;padding:9px 9px;
+}
+.chrome-collapsed>.sidebar .side-footer{
+ align-items:flex-start;
+}
+.chrome-collapsed>.sidebar .side-footer .ico{margin-left:2.5px}
+.chrome-collapsed>.sidebar .tabs-scroll{flex:1;min-height:0}
+/* All repeating row actions are bare icons, even over a hovered/active row. */
+.row-action,.tab-row .row-action,.tab-row.active .row-action,
+.tab-row:hover .row-action,.tab-row:focus-within .row-action{
+ background:transparent;box-shadow:none;border:0;
+}
+.tab-row .row-action{width:28px;min-inline-size:28px;right:31px}
+.tab-row .row-action[data-close-tab]{right:3px}
+.row-action svg{width:15px;height:15px}
+.tab-row:hover .tab-select,.tab-row:focus-within .tab-select{padding-right:61px}
+.chrome-collapsed>.sidebar .tab-row:hover .tab-select,
+.chrome-collapsed>.sidebar .tab-row:focus-within .tab-select{padding:5px}
+@media(hover:hover) and (pointer:fine){
+ .row-action:hover,.tab-row .row-action:hover,.tab-row.active .row-action:hover{
+  background:color-mix(in srgb,var(--ink) 12%,transparent);
+ }
+}
+.row-action:active,.tab-row .row-action:active{background:color-mix(in srgb,var(--ink) 18%,transparent)}
+
+.native-overlay-root[data-mode="sidebar"]{max-height:none}
+.hover-scroll-spacer{display:block;flex:none;pointer-events:none;visibility:hidden}

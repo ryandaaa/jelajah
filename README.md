@@ -103,6 +103,8 @@ python scripts/build-platform.py --check-only</code></pre>
 
 <p>On Linux Wayland, Jelajah uses Electron Window Controls Overlay and keeps a dedicated draggable title strip; X11 and other operating systems retain their window frames. If a compositor does not expose the controls, Jelajah shows a local Close window button. To override detection, launch with <code>--jelajah-window-frame=native</code> or <code>--jelajah-window-frame=client</code>.</p>
 
+<p>Source is separated into main-process services, shared browser policy, trusted renderer code, ordered styles, and local assets. Unit fixtures live in <code>tests/unit/</code>; actual Electron fixture regressions live in <code>tests/native/</code>. See <a href="docs/SOURCE-LAYOUT.md">source layout and testing</a> before changing a browser boundary.</p>
+
 <h2>Keyboard essentials</h2>
 
 <table>
