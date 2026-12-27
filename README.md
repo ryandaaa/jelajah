@@ -1,78 +1,63 @@
 <div align="center">
-  <img src="debian/usr/share/icons/hicolor/scalable/apps/jelajah.svg" width="72" alt="Jelajah icon" />
+  <img src="debian/usr/share/icons/hicolor/scalable/apps/jelajah.svg" width="76" alt="Jelajah icon" />
   <h1>Jelajah</h1>
-  <p><b>A browser. It browses.</b></p>
-  <p>A quiet, local-first desktop browser with an Arc-inspired sidebar and a little bit of Dwindle.</p>
-  <p>
-    <a href="https://github.com/ryandaaa/jelajah/actions/workflows/build-desktop.yml"><img src="https://github.com/ryandaaa/jelajah/actions/workflows/build-desktop.yml/badge.svg" alt="Desktop builds" /></a>
-    <br />
-    <sub>Beta 44 · Electron 45.8.2 · Chromium</sub>
-  </p>
-  <p>
-    <a href="#download"><b>Download</b></a> ·
-    <a href="#features"><b>Features</b></a> ·
-    <a href="#build-from-source"><b>Build</b></a> ·
-    <a href="#privacy-and-limitations"><b>Limitations</b></a>
-  </p>
-  <img src="docs/images/home.png" width="100%" alt="Jelajah New Tab in the Lavender canvas with sample local bookmarks and recently opened sites" />
+  <p><strong>A browser. It browses.</strong></p>
+  <p>A local-first desktop browser with room for the web.</p>
+  <p><sub>Beta 44 &nbsp; | &nbsp; Electron 45.8.2 / Chromium</sub></p>
+  <p><a href="#download"><strong>Download</strong></a> &nbsp;&nbsp; <a href="#features">Features</a> &nbsp;&nbsp; <a href="#build-from-source">Build</a> &nbsp;&nbsp; <a href="#privacy-and-limitations">Limits</a></p>
+  <img src="docs/images/home.png" width="100%" alt="Jelajah New Tab with the Lavender canvas, local bookmarks and recently visited sites" />
   <sub>Actual app screenshot with disposable example data.</sub>
 </div>
 
-<br />
+## The browser, without the clutter
 
-<h2 id="features">Just the browser.</h2>
+Jelajah combines an Arc-inspired vertical sidebar with Dwindle-inspired split panes, a local profile, and a quiet browsing interface.
+
+<h2 id="features">Features</h2>
 
 <table>
   <tr>
     <td width="50%" valign="top">
-      <h3>01 / Make room</h3>
-      An unobtrusive vertical tab rail, local workspaces, pinned tabs, a command palette, and a sidebar that expands when needed. Reorder, rename, multi-select and safely close or merge duplicate tabs. Zen mode removes the browser chrome; F11 enables fullscreen. Ctrl+Tab opens the recent-tab switcher. Default website zoom is independent of interface scale.
+      <h3>Room for the web</h3>
+      A collapsible vertical sidebar with workspaces, pinned tabs, multi-select, recent-tab switching and a command palette. Zen mode and fullscreen put the page first.
     </td>
     <td width="50%" valign="top">
-      <h3>02 / Split any way</h3>
-      Dwindle-inspired recursive tiling with independent Chromium views. Drag a website tab from the regular or hover sidebar toward a pane, then resize its ghost divider. Temporarily focus one tile and restore the layout with Ctrl+Shift+M.
+      <h3>Split the way you work</h3>
+      Recursive tiling with independent Chromium views, draggable dividers and temporary single-pane focus. Drag tabs from the regular or hover sidebar.
     </td>
   </tr>
   <tr>
     <td valign="top">
-      <h3>03 / Keep it local</h3>
-      Bookmarks, history, preferences and open workspaces stay on the device. No account, cloud sync or telemetry is built in. Separate private windows use memory-only browsing sessions.
+      <h3>Local by default</h3>
+      History, bookmarks, preferences and open workspaces stay on your device. No account or cloud sync. Private windows use isolated, memory-only sessions.
     </td>
     <td valign="top">
-      <h3>04 / Less noise</h3>
-      EasyList and EasyPrivacy network filtering, per-site controls, optional YouTube-specific filtering and an opt-in memory saver, site-data clearing and a local renderer task manager.
-    </td>
-  </tr>
-  <tr>
-    <td valign="top">
-      <h3>05 / Familiar essentials</h3>
-      Find in page, downloads, tab mute, MRU switching, zoom, local session recovery, keyboard shortcuts and workspace backups. Custom search engines, clean URL copying, reader mode, local PDF and pane capture, optional picture-in-picture, date-filtered history, locally dropped HTML/PDF/images, and developer tools.
-    </td>
-    <td valign="top">
-      <h3>06 / A little personality</h3>
-      Onest typography, local Lucide icons, light and dark canvas washes, a typed new-tab welcome with blinking caret, a reactive dot grid, and copy that refuses to be too serious. Media artwork, seekable playback progress and an optional download sound.
+      <h3>Less noise</h3>
+      EasyList and EasyPrivacy network filtering, optional YouTube-specific filtering, an opt-in memory saver and a local renderer task manager.
     </td>
   </tr>
 </table>
 
+- Find in page, downloads, reader mode, local PDF and pane capture, picture-in-picture, session recovery and workspace backups.
+- Custom search engines, clean URL copying, tab rename and multi-select, keyboard shortcuts, per-site zoom and independent UI scale.
+- Onest typography, local Lucide icons, light/dark canvas washes, and a new-tab page that refuses to take itself too seriously.
+
 <table>
   <tr>
-    <td width="50%"><img src="docs/images/settings.png" alt="Full-width Settings in dark mode" width="100%" /><br /><sub>Settings · full-width bento</sub></td>
-    <td width="50%"><img src="docs/images/bookmarks.png" alt="Bookmarks with a full-width search field below the heading" width="100%" /><br /><sub>Bookmarks · search and masonry</sub></td>
+    <td width="50%"><img src="docs/images/settings.png" alt="Full-width settings in dark mode" width="100%" /><br /><sub>Settings</sub></td>
+    <td width="50%"><img src="docs/images/navigation.png" alt="Chromium web content with sidebar navigation" width="100%" /><br /><sub>Sidebar navigation</sub></td>
   </tr>
   <tr>
-    <td><img src="docs/images/history.png" alt="History with sample visits and a site filter" width="100%" /><br /><sub>History · local site filtering</sub></td>
-    <td><img src="docs/images/navigation.png" alt="Real Chromium web content with back and forward controls on the sidebar" width="100%" /><br /><sub>Native web view · sidebar navigation</sub></td>
-  </tr>
-  <tr>
-    <td><img src="docs/images/private.png" alt="Separate private browsing window, with a plain title and local privacy explanation" width="100%" /><br /><sub>Private browsing · isolated session</sub></td>
-    <td><img src="docs/images/tasks.png" alt="Task manager with website and local file icons, approximate renderer memory and mini-player" width="100%" /><br /><sub>Task manager · local renderer controls</sub></td>
+    <td width="50%"><img src="docs/images/bookmarks.png" alt="Local bookmarks" width="100%" /><br /><sub>Bookmarks</sub></td>
+    <td width="50%"><img src="docs/images/tasks.png" alt="Local renderer task manager" width="100%" /><br /><sub>Task manager</sub></td>
   </tr>
 </table>
+
+[More screenshots](docs/images) and the [development history](docs/DEVELOPMENT-HISTORY.md) are available in the repository.
 
 <h2 id="download">Download</h2>
 
-<p>Open the latest successful <a href="https://github.com/ryandaaa/jelajah/actions/workflows/build-desktop.yml">Bundle desktop workflow run</a> and select the artifact for your platform. These are experimental CI builds, not automatically published releases.</p>
+<p>Open the latest successful <a href="https://github.com/ryandaaa/jelajah/actions/workflows/build-desktop.yml">Bundle desktop workflow run</a> and select the artifact for your platform. These are experimental CI builds, not published GitHub Releases. Workflow artifacts are retained for 14 days and may require GitHub sign-in.</p>
 <table>
   <thead><tr><th>Platform</th><th>Artifact</th><th>How to use</th></tr></thead>
   <tbody>
@@ -139,11 +124,10 @@ python scripts/build-platform.py --check-only</code></pre>
   <li>This is an experimental personal browser, not independently security-audited. See <a href="SECURITY-REVIEW.md">the implementation review</a>.</li>
 </ul>
 
-<details>
-  <summary><b>Development history and third-party credits</b></summary>
-  <p><a href="docs/DEVELOPMENT-HISTORY.md">Detailed beta changelog and test notes</a> · <a href="debian/usr/share/doc/jelajah/THIRD_PARTY_NOTICES">Third-party notices and upstream licenses</a>.</p>
-  <p>Design references: <a href="https://github.com/ryandaaa/gotion-native">Gotion Native</a> and <a href="https://github.com/ryandaaa/taste">TASTE.md</a>. Runtime and third-party assets retain their upstream licenses. No project-level license has been declared yet.</p>
-</details>
+## Credits
 
-<br />
-<div align="center"><sub>Built to browse. Not to become an ecosystem.</sub></div>
+Jelajah uses Electron and Chromium, Ghostery's adblocker, EasyList, EasyPrivacy, Onest, Lucide and yauzl. See the bundled [third-party notices and upstream licenses](debian/usr/share/doc/jelajah/THIRD_PARTY_NOTICES). Design references: [Gotion Native](https://github.com/ryandaaa/gotion-native) and [TASTE.md](https://github.com/ryandaaa/taste). No project-level license has been declared.
+
+## Rumpun Suite
+
+Jelajah is part of an independent family of desktop applications with [Nada](https://github.com/ryandaaa/nada), [Tonton](https://github.com/ryandaaa/tonton) and [Baca](https://github.com/ryandaaa/baca).
