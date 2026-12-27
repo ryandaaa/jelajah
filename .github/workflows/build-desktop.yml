@@ -86,12 +86,13 @@ jobs:
             python tests/native/structure-smoke.py --stage "$JELAJAH_TEST_PKG" --display --guest --label ci-structure
             python tests/native/zoom-native-test.py
             python tests/native/hover-close-native-test.py
+            python tests/native/private-native-test.py --display
           '
       - name: Print isolated native test diagnostics
         if: failure() && matrix.target == 'linux-x64'
         shell: bash
         run: |
-          for file in .build/ci-structure-electron.log .build/zoom-native.log .build/hover-close.log .build/ci-openbox.log; do
+          for file in .build/ci-structure-electron.log .build/zoom-native.log .build/hover-close.log .build/private-native.log .build/ci-openbox.log; do
             if [[ -f "$file" ]]; then
               echo "== $file =="
               tail -60 "$file"
