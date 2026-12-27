@@ -45,7 +45,7 @@ jobs:
         if: matrix.target == 'linux-x64'
         run: |
           sudo apt-get update
-          sudo apt-get install -y rpm rpm2cpio cpio desktop-file-utils xvfb xauth openbox libgtk-3-0t64 libnss3 libgbm1 libasound2t64 libxtst6 libx11-xcb1 libxss1
+          sudo apt-get install -y rpm rpm2cpio cpio desktop-file-utils apparmor xvfb xauth openbox libgtk-3-0t64 libnss3 libgbm1 libasound2t64 libxtst6 libx11-xcb1 libxss1
       - name: Audit locked application dependencies
         working-directory: app
         run: npm audit --omit=dev --package-lock-only --audit-level=moderate
@@ -60,6 +60,23 @@ jobs:
           mkdir -p .build/ci-native
           dpkg-deb -x dist/jelajah_*.deb .build/ci-native
           export JELAJAH_TEST_PKG="$PWD/.build/ci-native/opt/jelajah"
+          # Ubuntu 24.04 restricts unprivileged user namespaces. The test
+          # executable is the verified pinned runtime from the extracted DEB.
+          # Permit userns for this exact disposable binary only, retain the
+          # Chromium sandbox, and remove the temporary profile on exit.
+          # https://chromium.googlesource.com/chromium/src/+/main/docs/security/apparmor-userns-restrictions.md
+          if [[ "$(cat /proc/sys/kernel/apparmor_restrict_unprivileged_userns 2>/dev/null || true)" == "1" ]]; then
+            profile="$(sudo mktemp /run/jelajah-ci-apparmor.XXXXXX)"
+            trap 'sudo apparmor_parser -R "$profile" 2>/dev/null || true; sudo rm -f "$profile"' EXIT
+            sudo tee "$profile" >/dev/null <<EOF
+          abi <abi/4.0>,
+          include <tunables/global>
+          profile jelajah-ci-fixture-$GITHUB_RUN_ID "$JELAJAH_TEST_PKG/electron" flags=(unconfined) {
+            userns,
+          }
+          EOF
+            sudo apparmor_parser -r "$profile"
+          fi
           xvfb-run -a -s "-screen 0 1920x1080x24" bash -c '
             set -euo pipefail
             openbox --sm-disable > .build/ci-openbox.log 2>&1 &

@@ -100,6 +100,7 @@ with tempfile.TemporaryDirectory(prefix="jelajah-structure-smoke-") as base:
                         print("pages", [p.url for c in browser.contexts for p in c.pages], "state",ev("[current().kind,current().url, failedTabs.get(active().id)]"),flush=True)
                         raise
                     first.wait_for_selector("h1")
+                    assert first.evaluate("typeof require==='undefined' && typeof process==='undefined' && typeof window.nativeJelajah==='undefined'"), "guest exposed privileged chrome objects"
                     wait(lambda: abs(first.evaluate("devicePixelRatio")-1.5)<.04)
                     first_id=ev("active().id")
                     ev("(url)=>addTab(normalize(url))", origin+"/second")
